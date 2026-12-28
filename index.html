@@ -6,10 +6,10 @@
   <title>Identiva — Auténticamente tú</title>
   <style>
     body { font-family: system-ui, sans-serif; margin: 0; background: #faf8f5; color: #222; }
-    .box { max-width: 600px; margin: 32px auto; padding: 26px; background: #fff; border: 1px solid #e6e0d6; border-radius: 16px; text-align: center; }
+    .box { max-width: 620px; margin: 32px auto; padding: 26px; background: #fff; border: 1px solid #e6e0d6; border-radius: 16px; text-align: center; }
     .brand { font-size: 28px; letter-spacing: .16em; margin: 0; color: #223329; }
     .tag { font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: #5b6b61; margin: 6px 0 18px; }
-    .btns { display: flex; flex-direction: column; gap: 10px; max-width: 360px; margin: 18px auto 0; }
+    .btns { display: flex; flex-direction: column; gap: 10px; max-width: 380px; margin: 18px auto 0; }
     .quick-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 4px; }
     button { padding: 12px 14px; border-radius: 10px; border: 1px solid #2f4538; background: #fff; color: #2f4538; font-weight: 600; cursor: pointer; font-size: 13px; }
     button.active, button.primary { background: #2f4538; color: #fff; }
@@ -44,149 +44,145 @@
       <div class="quick-grid">
         <button type="button" onclick="irDirecto('Cejas con y sin pigmentación')">Cejas</button>
         <button type="button" onclick="irDirecto('Pestañas punto')">Pestañas punto</button>
-        <button type="button" onclick="irDirecto('Depilación de bozo')">Depilación bozo</button>
-        <button type="button" onclick="irDirecto('Depilación de axilas')">Depilación axilas</button>
-        <button type="button" onclick="irDirecto('Depilación de piernas')">Depilación piernas</button>
+        <button type="button" onclick="irDirecto('Epilación de bozo')">Epilación bozo</button>
+        <button type="button" onclick="irDirecto('Epilación de axilas')">Epilación axilas</button>
+        <button type="button" onclick="irDirecto('Epilación de piernas')">Epilación piernas</button>
         <button type="button" onclick="irDirecto('Masajes relajantes')">Masajes relajantes</button>
       </div>
     </div>
 
     <div id="panel-encuesta" class="panel">
-      <label>¿Qué deseas mejorar o tratar?
-        <select id="selector-flujo" onchange="cambiarFlujoEncuesta()">
-          <option value="">Selecciona una opción...</option>
-          <option value="facial">Tratamientos faciales (ficha técnica de piel)</option>
-          <option value="reductores">Masajes reductores (ficha corporal)</option>
-        </select>
-      </label>
-
-      <!-- ENCUESTA FACIAL -->
-      <form id="form-facial" style="display:none" onsubmit="analizarFacial(event)">
+      <form id="form-encuesta" onsubmit="analizarEncuesta(event)">
         <div class="sec-title">1. Perfil y tipo de piel</div>
+
+        <!-- Pregunta 1 -->
         <label>Edad
           <input id="edad" type="number" min="12" max="100" placeholder="Ej: 28" required />
         </label>
-        <label>¿Cómo sientes tu piel habitualmente?
-          <select id="tipo-piel" required>
-            <option value="">Selecciona...</option>
-            <option>Normal / equilibrada</option>
-            <option>Seca o tirante</option>
-            <option>Grasa / brillo frecuente</option>
-            <option>Mixta (zona T grasa)</option>
-            <option>Sensible / reactiva</option>
-          </select>
-        </label>
+
+        <!-- Pregunta 2: lo que desea mejorar -->
         <label>¿Qué buscas mejorar hoy?
-          <select id="objetivo" required>
+          <select id="objetivo" required onchange="alCambiarObjetivo()">
             <option value="">Selecciona...</option>
+            <option value="Masajes reductores">Masajes reductores (moldear cuerpo)</option>
             <option value="manchas_deshidratacion">Manchas + deshidratación</option>
-            <option>Limpieza suave / primera vez</option>
-            <option>Poros tapados / puntos negros</option>
-            <option>Manchas / renovación</option>
-            <option>Brillo para evento</option>
-            <option>Textura / cicatrices leves</option>
-            <option>Hidratación profunda</option>
-            <option>Rugosidad localizada</option>
-          </select>
-        </label>
-        <label>Sensibilidad de tu piel
-          <select id="sensibilidad">
-            <option>Baja</option>
-            <option>Media</option>
-            <option>Alta (se irrita fácil)</option>
+            <option value="Limpieza suave / primera vez">Limpieza suave / primera vez</option>
+            <option value="Poros tapados / puntos negros">Poros tapados / puntos negros</option>
+            <option value="Manchas / renovación">Manchas / renovación</option>
+            <option value="Brillo para evento">Brillo para evento</option>
+            <option value="Textura / cicatrices leves">Textura / cicatrices leves</option>
+            <option value="Hidratación profunda">Hidratación profunda</option>
+            <option value="Rugosidad localizada">Rugosidad localizada</option>
           </select>
         </label>
 
-        <div class="sec-title">2. Antecedentes y ficha técnica</div>
-        <label>¿Te has realizado tratamientos faciales o estéticos antes?
-          <select id="tratamientos-previos">
-            <option>No, es mi primera vez</option>
-            <option>Sí, limpiezas o hidrataciones</option>
-            <option>Sí, peelings / ácidos / dermapen</option>
-            <option>Sí, otros procedimientos estéticos</option>
-          </select>
-        </label>
-        <label>¿Cuál y hace cuánto? (opcional)
-          <input id="detalle-previos" placeholder="Ej: Peeling hace 3 meses" />
-        </label>
-        <label>¿Te has realizado procedimientos en las últimas 2 semanas?
-          <select id="reciente">
-            <option>No</option>
-            <option>Sí</option>
-          </select>
-        </label>
-        <label>¿Tienes alguna enfermedad o condición que altere tu piel?
-          <select id="condicion-piel">
-            <option>Ninguna</option>
-            <option>Sí, tengo una condición o alergia</option>
-          </select>
-        </label>
-        <label>Especifica la condición, alergias o medicamentos actuales (opcional)
-          <textarea id="detalle-condicion" placeholder="Ej: Rosácea leve, alergia a fragancias, uso de retinoides..."></textarea>
-        </label>
-        <label>¿Tienes seguimiento actual con dermatólogo?
-          <select id="dermatologo">
-            <option>No</option>
-            <option>Sí</option>
-          </select>
-        </label>
-        <label>¿Te expones mucho al sol sin protector solar?
-          <select id="sol">
-            <option>No, uso protector solar</option>
-            <option>A veces</option>
-            <option>Sí, exposición frecuente</option>
-          </select>
-        </label>
+        <!-- Resto oculto hasta escoger objetivo -->
+        <div id="resto-encuesta" style="display:none">
+          <div id="campos-perfil-facial">
+            <label>¿Cómo sientes tu piel habitualmente?
+              <select id="tipo-piel">
+                <option value="">Selecciona...</option>
+                <option>Normal / equilibrada</option>
+                <option>Seca o tirante</option>
+                <option>Grasa / brillo frecuente</option>
+                <option>Mixta (zona T grasa)</option>
+                <option>Sensible / reactiva</option>
+              </select>
+            </label>
+            <label>Sensibilidad de tu piel
+              <select id="sensibilidad">
+                <option>Baja</option>
+                <option>Media</option>
+                <option>Alta (se irrita fácil)</option>
+              </select>
+            </label>
+          </div>
 
-        <div class="sec-title">3. Valoración visual</div>
-        <label>Foto de la zona
-          <input id="foto" type="file" accept="image/*" capture="environment" onchange="verFoto(this, 'preview')" />
-        </label>
-        <img id="preview" class="preview" alt="Vista previa" />
+          <div class="sec-title">2. Antecedentes y ficha técnica</div>
 
-        <button class="primary" type="submit" style="width:100%;margin-top:16px">Analizar y generar ficha</button>
-      </form>
+          <!-- Ficha facial -->
+          <div id="ficha-facial">
+            <label>¿Te has realizado tratamientos faciales o estéticos antes?
+              <select id="tratamientos-previos">
+                <option>No, es mi primera vez</option>
+                <option>Sí, limpiezas o hidrataciones</option>
+                <option>Sí, peelings / ácidos / dermapen</option>
+                <option>Sí, otros procedimientos estéticos</option>
+              </select>
+            </label>
+            <label>¿Cuál y hace cuánto? (opcional)
+              <input id="detalle-previos" placeholder="Ej: Peeling hace 3 meses" />
+            </label>
+            <label>¿Te has realizado procedimientos en las últimas 2 semanas?
+              <select id="reciente">
+                <option>No</option>
+                <option>Sí</option>
+              </select>
+            </label>
+            <label>¿Tienes alguna enfermedad o condición que altere tu piel? (acné severo, rosácea, dermatitis, alergias, embarazo, etc.)
+              <select id="condicion-piel">
+                <option>Ninguna</option>
+                <option>Sí, tengo una condición o alergia</option>
+              </select>
+            </label>
+            <label>Especifica la condición, alergias o medicamentos actuales (opcional)
+              <textarea id="detalle-condicion" placeholder="Ej: Rosácea leve, alergia a fragancias, uso de retinoides..."></textarea>
+            </label>
+            <label>¿Tienes seguimiento actual con dermatólogo?
+              <select id="dermatologo">
+                <option>No</option>
+                <option>Sí</option>
+              </select>
+            </label>
+            <label>¿Te expones mucho al sol sin protector solar?
+              <select id="sol">
+                <option>No, uso protector solar</option>
+                <option>A veces</option>
+                <option>Sí, exposición frecuente</option>
+              </select>
+            </label>
+          </div>
 
-      <!-- ENCUESTA MASAJES REDUCTORES -->
-      <form id="form-reductores" style="display:none" onsubmit="analizarReductores(event)">
-        <div class="sec-title">Ficha previa — Masajes reductores</div>
-        <label>Edad
-          <input id="red-edad" type="number" min="15" max="95" placeholder="Ej: 30" required />
-        </label>
-        <label>Peso actual (kg)
-          <input id="red-peso" type="number" step="0.1" min="35" max="250" placeholder="Ej: 62.5" required />
-        </label>
-        <label>¿Qué área deseas moldear?
-          <textarea id="red-area" placeholder="Escribe libremente la zona (ej: abdomen bajo, cintura, rollitos de la espalda, muslos)..." required></textarea>
-        </label>
-        <label>¿Tienes alguna enfermedad o condición de salud?
-          <select id="red-enfermedad" required>
-            <option value="">Selecciona...</option>
-            <option>Ninguna</option>
-            <option>Circulatorias / várices</option>
-            <option>Hipertensión / presión alta</option>
-            <option>Retención de líquidos marcada</option>
-            <option>Embarazo o posparto reciente</option>
-            <option>Alergias o sensibilidad en piel</option>
-            <option>Otra condición médica</option>
-          </select>
-        </label>
-        <label>Especifica enfermedad, medicación o cirugías recientes (opcional)
-          <textarea id="red-detalle-salud" placeholder="Ej: Tomo antihipertensivos, cesárea hace 8 meses, sin alergias..."></textarea>
-        </label>
-        <label>Sensibilidad al masaje / presión
-          <select id="red-sensibilidad">
-            <option>Baja</option>
-            <option>Media</option>
-            <option>Alta</option>
-          </select>
-        </label>
-        <label>Foto del área que deseas mejorar
-          <input id="red-foto" type="file" accept="image/*" capture="environment" onchange="verFoto(this, 'red-preview')" />
-        </label>
-        <img id="red-preview" class="preview" alt="Vista previa del área" />
+          <!-- Ficha corporal (Masajes reductores / Moldear cuerpo) -->
+          <div id="ficha-reductores" style="display:none">
+            <label>Peso actual (kg)
+              <input id="red-peso" type="number" step="0.1" min="35" max="250" placeholder="Ej: 62.5" />
+            </label>
+            <label>¿Qué área deseas moldear?
+              <textarea id="red-area" placeholder="Escribe libremente la zona (ej: abdomen bajo, cintura, espalda baja, muslos)..."></textarea>
+            </label>
+            <label>¿Tienes alguna enfermedad o condición de salud?
+              <select id="red-enfermedad">
+                <option value="">Selecciona...</option>
+                <option>Ninguna</option>
+                <option>Circulatorias / várices</option>
+                <option>Hipertensión / presión alta</option>
+                <option>Retención de líquidos marcada</option>
+                <option>Embarazo o posparto reciente</option>
+                <option>Alergias o sensibilidad en piel</option>
+                <option>Otra condición médica</option>
+              </select>
+            </label>
+            <label>Especifica enfermedad, medicación o cirugías recientes (opcional)
+              <textarea id="red-detalle-salud" placeholder="Ej: Tomo antihipertensivos, cesárea hace 8 meses, sin alergias..."></textarea>
+            </label>
+            <label>Sensibilidad al masaje / presión
+              <select id="red-sensibilidad">
+                <option>Baja</option>
+                <option>Media</option>
+                <option>Alta</option>
+              </select>
+            </label>
+          </div>
 
-        <button class="primary" type="submit" style="width:100%;margin-top:16px">Generar recomendación y ficha</button>
+          <div class="sec-title">3. Valoración visual</div>
+          <label id="lbl-foto">Foto de la zona
+            <input id="foto" type="file" accept="image/*" capture="environment" onchange="verFoto(this)" />
+          </label>
+          <img id="preview" class="preview" alt="Vista previa" />
+
+          <button class="primary" type="submit" style="width:100%;margin-top:16px">Analizar y generar ficha</button>
+        </div>
       </form>
 
       <div id="diag" class="diag"></div>
@@ -222,13 +218,14 @@
       { nombre: "Peeling químico", min: 45, sesiones: "3 a 5 sesiones", frecuencia: "Cada 3–4 semanas", beneficios: "Renovación celular, atenúa manchas superficiales, tono irregular y líneas finas." },
       { nombre: "Pasta ácida", min: 45, sesiones: "2 a 4 sesiones", frecuencia: "Cada 3–4 semanas", beneficios: "Suaviza rugosidad localizada y aporta renovación controlada en zonas específicas." },
       { nombre: "Mesoterapia facial", min: 45, sesiones: "4 a 6 sesiones", frecuencia: "Cada 2–3 semanas", beneficios: "Hidratación profunda, revitalización y soporte de barrera (ideal antes de despigmentar)." },
+      { nombre: "Plasma rico en plaquetas", min: 60, sesiones: "3 a 4 sesiones (según valoración)", frecuencia: "Cada 4–6 semanas", beneficios: "Bioestimulación regenerativa, mejora de luminosidad, textura y firmeza cutánea. Requiere validación médica previa." },
       { nombre: "Masajes reductores", min: 60, sesiones: "6 a 12 sesiones", frecuencia: "2–3 veces por semana", beneficios: "Apoyo en moldeamiento localizado, activación circulatoria, drenaje y mejora de la textura cutánea." },
       { nombre: "Masajes relajantes", min: 60, sesiones: "1 a 4 sesiones (o continuo)", frecuencia: "Cada 1–2 semanas o mensual", beneficios: "Reduce tensión muscular, estrés acumulado y mejora la sensación de bienestar." },
       { nombre: "Cejas con y sin pigmentación", min: 45, sesiones: "1 sesión (retoque según diseño)", frecuencia: "Cada 3–5 semanas", beneficios: "Definición, marco facial armónico y mayor densidad visual." },
       { nombre: "Pestañas punto", min: 60, sesiones: "1 sesión", frecuencia: "Cada 2–3 semanas", beneficios: "Realce inmediato de la mirada y volumen modular sin carga permanente." },
-      { nombre: "Depilación de bozo", min: 15, sesiones: "Según crecimiento", frecuencia: "Cada 2–3 semanas", beneficios: "Retiro rápido del vello facial superior con acabado limpio." },
-      { nombre: "Depilación de axilas", min: 30, sesiones: "Según crecimiento", frecuencia: "Cada 3–4 semanas", beneficios: "Piel más limpia y menor sensación de acumulación frente al rasurado." },
-      { nombre: "Depilación de piernas", min: 45, sesiones: "Según crecimiento", frecuencia: "Cada 3–4 semanas", beneficios: "Suavidad prolongada y acabado uniforme." }
+      { nombre: "Epilación de bozo", min: 15, sesiones: "Según crecimiento (mantenimiento)", frecuencia: "Cada 2–3 semanas", beneficios: "Retiro rápido del vello facial superior con acabado limpio." },
+      { nombre: "Epilación de axilas", min: 30, sesiones: "Según crecimiento (mantenimiento)", frecuencia: "Cada 3–4 semanas", beneficios: "Piel más limpia y menor sensación de acumulación frente al rasurado." },
+      { nombre: "Epilación de piernas", min: 45, sesiones: "Según crecimiento (mantenimiento)", frecuencia: "Cada 3–4 semanas", beneficios: "Suavidad prolongada y acabado uniforme en la zona." }
     ];
 
     const SLOTS = ["09:00", "10:30", "12:00", "14:00", "15:30", "17:00"];
@@ -253,6 +250,37 @@
       contSrv.appendChild(card);
     });
 
+    function esReductores(obj) {
+      return obj === "Masajes reductores" || obj === "Moldear cuerpo";
+    }
+
+    function alCambiarObjetivo() {
+      const obj = document.getElementById("objetivo").value;
+      const resto = document.getElementById("resto-encuesta");
+      document.getElementById("diag").style.display = "none";
+
+      if (!obj) {
+        resto.style.display = "none";
+        return;
+      }
+
+      resto.style.display = "block";
+      const reductores = esReductores(obj);
+
+      document.getElementById("campos-perfil-facial").style.display = reductores ? "none" : "block";
+      document.getElementById("ficha-facial").style.display = reductores ? "none" : "block";
+      document.getElementById("ficha-reductores").style.display = reductores ? "block" : "none";
+
+      document.getElementById("tipo-piel").required = !reductores;
+      document.getElementById("red-peso").required = reductores;
+      document.getElementById("red-area").required = reductores;
+      document.getElementById("red-enfermedad").required = reductores;
+
+      document.getElementById("lbl-foto").firstChild.textContent = reductores
+        ? "Foto del área que deseas mejorar "
+        : "Foto de la zona ";
+    }
+
     function abrir(panel) {
       ["encuesta", "agenda", "servicios"].forEach(p => {
         document.getElementById("panel-" + p).style.display = p === panel ? "block" : "none";
@@ -270,13 +298,6 @@
       abrir("agenda");
     }
 
-    function cambiarFlujoEncuesta() {
-      const flujo = document.getElementById("selector-flujo").value;
-      document.getElementById("form-facial").style.display = flujo === "facial" ? "block" : "none";
-      document.getElementById("form-reductores").style.display = flujo === "reductores" ? "block" : "none";
-      document.getElementById("diag").style.display = "none";
-    }
-
     function renderInfoAgenda() {
       const s = SERVICIOS.find(x => x.nombre === sel.value) || SERVICIOS[0];
       document.getElementById("info-agenda").innerHTML = `
@@ -286,19 +307,53 @@
       renderHorarios();
     }
 
-    function verFoto(input, imgId) {
+    function verFoto(input) {
       const file = input.files?.[0];
-      const img = document.getElementById(imgId);
+      const img = document.getElementById("preview");
       if (!file) { img.style.display = "none"; return; }
       img.src = URL.createObjectURL(file);
       img.style.display = "block";
     }
 
-    function analizarFacial(e) {
+    function analizarEncuesta(e) {
       e.preventDefault();
       const edad = document.getElementById("edad").value;
-      const tipoPiel = document.getElementById("tipo-piel").value;
       const obj = document.getElementById("objetivo").value;
+      const tieneFoto = Boolean(document.getElementById("foto").files?.[0]);
+      const diag = document.getElementById("diag");
+
+      if (esReductores(obj)) {
+        const peso = document.getElementById("red-peso").value;
+        const area = document.getElementById("red-area").value.trim();
+        const enfermedad = document.getElementById("red-enfermedad").value;
+        const detalleSalud = document.getElementById("red-detalle-salud").value.trim();
+        const sens = document.getElementById("red-sensibilidad").value;
+
+        const srv = SERVICIOS.find(x => x.nombre === "Masajes reductores");
+        ultimaFicha = { tipo: "reductores", edad, peso, area, enfermedad, detalleSalud, sens, tieneFoto, recomendacion: srv.nombre };
+        sel.value = srv.nombre;
+
+        const alerta = (enfermedad !== "Ninguna" || Boolean(detalleSalud))
+          ? `<div class="alerta"><strong>Validación en cabina:</strong> Por tu antecedente (${enfermedad}${detalleSalud ? " — " + detalleSalud : ""}), se revisará contraindicación o drenaje suave antes de aplicar presión.</div>`
+          : "";
+
+        diag.style.display = "block";
+        diag.innerHTML = `
+          <strong>Servicio sugerido:</strong> ${srv.nombre} (${srv.min} min)
+          <div class="protocolo-box">
+            <strong>Sesiones:</strong> ${srv.sesiones} · <strong>Frecuencia:</strong> ${srv.frecuencia}<br>
+            <strong>Beneficios:</strong> ${srv.beneficios}
+          </div>
+          ${alerta}
+          <div class="ficha-resumen">
+            <strong>Ficha reductores:</strong> Edad ${edad} · Peso ${peso} kg · Área: ${area} · Sensibilidad: ${sens} · Foto: ${tieneFoto ? "Adjunta" : "No adjunta"}
+          </div>
+          <button type="button" class="primary" style="margin-top:12px" onclick="abrir('agenda')">Agendar Masajes reductores</button>
+        `;
+        return;
+      }
+
+      const tipoPiel = document.getElementById("tipo-piel").value;
       const sens = document.getElementById("sensibilidad").value;
       const previos = document.getElementById("tratamientos-previos").value;
       const detallePrevios = document.getElementById("detalle-previos").value.trim();
@@ -307,7 +362,6 @@
       const detalleCondicion = document.getElementById("detalle-condicion").value.trim();
       const derm = document.getElementById("dermatologo").value;
       const sol = document.getElementById("sol").value;
-      const tieneFoto = Boolean(document.getElementById("foto").files?.[0]);
 
       let srvNombre = "Facial básica";
       let motivo = "";
@@ -340,7 +394,6 @@
         ? `<div class="alerta"><strong>Nota de ficha técnica:</strong> Confirma en cabina compatibilidad con tu condición actual, indicación dermatológica o fotoprotección.</div>`
         : "";
 
-      const diag = document.getElementById("diag");
       diag.style.display = "block";
       diag.innerHTML = `
         <strong>Recomendación:</strong> ${srv.nombre} (${srv.min} min)
@@ -354,40 +407,6 @@
           <strong>Ficha facial:</strong> Edad ${edad} · Piel: ${tipoPiel} · Sensibilidad: ${sens} · Dermatólogo: ${derm} · Sol: ${sol}
         </div>
         <button type="button" class="primary" style="margin-top:12px" onclick="abrir('agenda')">Agendar este servicio</button>
-      `;
-    }
-
-    function analizarReductores(e) {
-      e.preventDefault();
-      const edad = document.getElementById("red-edad").value;
-      const peso = document.getElementById("red-peso").value;
-      const area = document.getElementById("red-area").value.trim();
-      const enfermedad = document.getElementById("red-enfermedad").value;
-      const detalleSalud = document.getElementById("red-detalle-salud").value.trim();
-      const sens = document.getElementById("red-sensibilidad").value;
-      const tieneFoto = Boolean(document.getElementById("red-foto").files?.[0]);
-
-      const srv = SERVICIOS.find(x => x.nombre === "Masajes reductores");
-      ultimaFicha = { tipo: "reductores", edad, peso, area, enfermedad, detalleSalud, sens, tieneFoto, recomendacion: srv.nombre };
-      sel.value = srv.nombre;
-
-      const alerta = (enfermedad !== "Ninguna" || Boolean(detalleSalud))
-        ? `<div class="alerta"><strong>Validación en cabina:</strong> Por tu antecedente (${enfermedad}${detalleSalud ? " — " + detalleSalud : ""}), se revisará contraindicación o drenaje suave antes de aplicar presión.</div>`
-        : "";
-
-      const diag = document.getElementById("diag");
-      diag.style.display = "block";
-      diag.innerHTML = `
-        <strong>Servicio sugerido:</strong> ${srv.nombre} (${srv.min} min)
-        <div class="protocolo-box">
-          <strong>Sesiones:</strong> ${srv.sesiones} · <strong>Frecuencia:</strong> ${srv.frecuencia}<br>
-          <strong>Beneficios:</strong> ${srv.beneficios}
-        </div>
-        ${alerta}
-        <div class="ficha-resumen">
-          <strong>Ficha reductores:</strong> Edad ${edad} · Peso ${peso} kg · Área: ${area} · Sensibilidad: ${sens} · Foto: ${tieneFoto ? "Adjunta" : "No adjunta"}
-        </div>
-        <button type="button" class="primary" style="margin-top:12px" onclick="abrir('agenda')">Agendar Masajes reductores</button>
       `;
     }
 
