@@ -6,7 +6,7 @@
   <title>Identiva — Auténticamente tú</title>
   <style>
     body { font-family: system-ui, sans-serif; margin: 0; background: #faf8f5; color: #222; }
-    .box { max-width: 560px; margin: 40px auto; padding: 26px; background: #fff; border: 1px solid #e6e0d6; border-radius: 16px; text-align: center; }
+    .box { max-width: 580px; margin: 32px auto; padding: 26px; background: #fff; border: 1px solid #e6e0d6; border-radius: 16px; text-align: center; }
     .brand { font-size: 28px; letter-spacing: .16em; margin: 0; color: #223329; }
     .tag { font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: #5b6b61; margin: 6px 0 18px; }
     .btns { display: flex; flex-direction: column; gap: 10px; max-width: 320px; margin: 18px auto 0; }
@@ -14,10 +14,14 @@
     button.active, button.primary { background: #2f4538; color: #fff; }
     button:disabled { opacity: .45; cursor: not-allowed; }
     .panel { text-align: left; margin-top: 22px; padding-top: 18px; border-top: 1px solid #eee; display: none; }
+    .sec-title { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: #5b6b61; margin: 18px 0 6px; padding-bottom: 4px; border-bottom: 1px solid #ece8e0; }
     label { display: block; margin-top: 12px; font-size: 14px; font-weight: 600; }
-    select, input { width: 100%; padding: 10px; margin-top: 6px; border: 1px solid #ccc; border-radius: 8px; box-sizing: border-box; }
+    select, input, textarea { width: 100%; padding: 10px; margin-top: 6px; border: 1px solid #ccc; border-radius: 8px; box-sizing: border-box; font-family: inherit; font-size: 14px; }
+    textarea { resize: vertical; min-height: 60px; }
     .preview { margin-top: 10px; max-height: 180px; border-radius: 10px; display: none; object-fit: cover; width: 100%; }
-    .diag { margin-top: 14px; padding: 14px; border-radius: 10px; background: #f3f6f4; display: none; }
+    .diag { margin-top: 16px; padding: 16px; border-radius: 10px; background: #f3f6f4; display: none; font-size: 14px; line-height: 1.5; }
+    .ficha-resumen { margin-top: 10px; padding-top: 10px; border-top: 1px solid #d9e2dc; font-size: 13px; color: #334; }
+    .alerta { margin-top: 8px; padding: 10px; border-radius: 8px; background: #fff4e5; border: 1px solid #f0d2a8; color: #6e4610; font-size: 13px; }
     .horarios { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
     .msg { margin-top: 12px; font-size: 14px; color: #2f4538; }
   </style>
@@ -36,6 +40,20 @@
 
     <div id="panel-encuesta" class="panel">
       <form onsubmit="analizar(event)">
+        <div class="sec-title">1. Perfil y tipo de piel</div>
+        <label>Edad
+          <input id="edad" type="number" min="12" max="100" placeholder="Ej: 28" required />
+        </label>
+        <label>¿Cómo sientes tu piel habitualmente?
+          <select id="tipo-piel" required>
+            <option value="">Selecciona...</option>
+            <option>Normal / equilibrada</option>
+            <option>Seca o tirante</option>
+            <option>Grasa / brillo frecuente</option>
+            <option>Mixta (zona T grasa)</option>
+            <option>Sensible / reactiva</option>
+          </select>
+        </label>
         <label>¿Qué buscas mejorar hoy?
           <select id="objetivo" required>
             <option value="">Selecciona...</option>
@@ -60,17 +78,55 @@
             <option>Alta (se irrita fácil)</option>
           </select>
         </label>
-        <label>¿Procedimientos recientes (últimas 2 semanas)?
+
+        <div class="sec-title">2. Antecedentes y ficha técnica</div>
+        <label>¿Te has realizado tratamientos faciales o estéticos antes?
+          <select id="tratamientos-previos">
+            <option>No, es mi primera vez</option>
+            <option>Sí, limpiezas o hidrataciones</option>
+            <option>Sí, peelings / ácidos / dermapen</option>
+            <option>Sí, otros procedimientos estéticos</option>
+          </select>
+        </label>
+        <label>¿Cuál y hace cuánto? (opcional)
+          <input id="detalle-previos" placeholder="Ej: Peeling hace 3 meses" />
+        </label>
+        <label>¿Te has realizado procedimientos en las últimas 2 semanas?
           <select id="reciente">
             <option>No</option>
             <option>Sí</option>
           </select>
         </label>
+        <label>¿Tienes alguna enfermedad o condición que altere tu piel? (acné severo, rosácea, dermatitis, alergias, embarazo, etc.)
+          <select id="condicion-piel">
+            <option>Ninguna</option>
+            <option>Sí, tengo una condición o alergia</option>
+          </select>
+        </label>
+        <label>Especifica la condición, alergias o medicamentos actuales (opcional)
+          <textarea id="detalle-condicion" placeholder="Ej: Rosácea leve, alergia a fragancias, uso de retinoides..."></textarea>
+        </label>
+        <label>¿Tienes seguimiento actual con dermatólogo?
+          <select id="dermatologo">
+            <option>No</option>
+            <option>Sí</option>
+          </select>
+        </label>
+        <label>¿Te expones mucho al sol sin protector solar?
+          <select id="sol">
+            <option>No, uso protector solar</option>
+            <option>A veces</option>
+            <option>Sí, exposición frecuente</option>
+          </select>
+        </label>
+
+        <div class="sec-title">3. Valoración visual</div>
         <label>Foto de la zona
           <input id="foto" type="file" accept="image/*" capture="environment" onchange="verFoto(this)" />
         </label>
         <img id="preview" class="preview" alt="Vista previa" />
-        <button class="primary" type="submit" style="width:100%;margin-top:14px">Analizar</button>
+
+        <button class="primary" type="submit" style="width:100%;margin-top:16px">Analizar y generar ficha</button>
       </form>
       <div id="diag" class="diag"></div>
     </div>
@@ -94,7 +150,7 @@
   </div>
 
   <script>
-    const CALENDAR_WEBHOOK = ""; // Pega aquí tu URL de Google Apps Script cuando quieras conectarlo
+    const CALENDAR_WEBHOOK = ""; // Opcional: URL de Google Apps Script
 
     const SERVICIOS = [
       { nombre: "Facial básica", min: 60 },
@@ -111,6 +167,7 @@
     ];
     const SLOTS = ["09:00", "10:30", "12:00", "14:00", "15:30", "17:00"];
     let horaElegida = "";
+    let ultimaFicha = null;
 
     const sel = document.getElementById("servicio-agenda");
     const ul = document.getElementById("lista-servicios");
@@ -144,20 +201,29 @@
 
     function analizar(e) {
       e.preventDefault();
+      const edad = document.getElementById("edad").value;
+      const tipoPiel = document.getElementById("tipo-piel").value;
       const obj = document.getElementById("objetivo").value;
       const sens = document.getElementById("sensibilidad").value;
+      const previos = document.getElementById("tratamientos-previos").value;
+      const detallePrevios = document.getElementById("detalle-previos").value.trim();
       const rec = document.getElementById("reciente").value;
+      const condicion = document.getElementById("condicion-piel").value;
+      const detalleCondicion = document.getElementById("detalle-condicion").value.trim();
+      const derm = document.getElementById("dermatologo").value;
+      const sol = document.getElementById("sol").value;
       const tieneFoto = Boolean(document.getElementById("foto").files?.[0]);
 
       let srv = "Facial básica";
       let motivo = "";
+      const precaucion = sens.startsWith("Alta") || rec === "Sí" || condicion.startsWith("Sí") || derm === "Sí";
 
       if (obj === "manchas_deshidratacion") {
         srv = "Mesoterapia facial";
         motivo = "Con manchas y deshidratación conviene priorizar hidratación y soporte de barrera primero; luego, según tolerancia y valoración, valorar Peeling químico o Pasta ácida.";
-      } else if (sens.startsWith("Alta") || rec === "Sí") {
-        srv = obj === "Relajar / estrés" ? "Masajes relajantes" : "Facial básica";
-        motivo = "Se prioriza una opción suave por sensibilidad alta o antecedente reciente.";
+      } else if (precaucion && !["Cejas", "Pestañas", "Moldear cuerpo", "Relajar / estrés"].includes(obj)) {
+        srv = "Facial básica";
+        motivo = "Se recomienda iniciar con una opción suave debido a sensibilidad alta, antecedente reciente, condición de piel o seguimiento dermatológico.";
       } else {
         const mapa = {
           "Poros tapados / puntos negros": "Higiene facial profunda",
@@ -172,17 +238,40 @@
           "Relajar / estrés": "Masajes relajantes"
         };
         srv = mapa[obj] || "Facial básica";
-        motivo = `Alineado con tu objetivo (${obj}) y sensibilidad (${sens}).`;
+        motivo = `Alineado con tu objetivo (${obj}), piel ${tipoPiel.toLowerCase()} y sensibilidad ${sens.toLowerCase()}.`;
       }
+
+      ultimaFicha = {
+        edad, tipoPiel, objetivo: obj, sensibilidad: sens,
+        tratamientosPrevios: previos, detallePrevios,
+        procedimientoReciente: rec, condicionPiel: condicion, detalleCondicion,
+        seguimientoDermatologo: derm, exposicionSol: sol, fotoAdjunta: tieneFoto
+      };
 
       sel.value = srv;
       document.getElementById("btn-agenda").disabled = false;
+
+      let alertaHtml = "";
+      if (derm === "Sí" || condicion.startsWith("Sí")) {
+        alertaHtml = `<div class="alerta"><strong>Nota de ficha técnica:</strong> Se recomienda confirmar en cabina la compatibilidad del tratamiento con tu condición actual o indicaciones de tu dermatólogo.</div>`;
+      } else if (sol.startsWith("Sí")) {
+        alertaHtml = `<div class="alerta"><strong>Cuidado solar:</strong> Si hay exposición solar frecuente sin protector, evita ácidos fuertes y prioriza hidratación y fotoprotección.</div>`;
+      }
+
       const diag = document.getElementById("diag");
       diag.style.display = "block";
       diag.innerHTML = `
         <strong>Recomendación:</strong> ${srv}
         <p style="margin:8px 0">${motivo}${tieneFoto ? " (Foto adjunta pendiente de revisión en cabina.)" : ""}</p>
-        <button type="button" class="primary" onclick="abrir('agenda')">Agendar este servicio</button>
+        ${alertaHtml}
+        <div class="ficha-resumen">
+          <strong>Resumen ficha técnica:</strong><br>
+          Edad: ${edad} años · Piel: ${tipoPiel} · Sensibilidad: ${sens}<br>
+          Tratamientos previos: ${previos}${detallePrevios ? " (" + detallePrevios + ")" : ""}<br>
+          Reciente (2 sem): ${rec} · Condición/alergia: ${condicion}${detalleCondicion ? " (" + detalleCondicion + ")" : ""}<br>
+          Dermatólogo: ${derm} · Sol: ${sol}
+        </div>
+        <button type="button" class="primary" style="margin-top:12px" onclick="abrir('agenda')">Agendar este servicio</button>
       `;
     }
 
@@ -225,7 +314,7 @@
       const [hh, mm] = horaElegida.split(":").map(Number);
       const startMin = hh * 60 + mm;
       const endMin = startMin + srv.min;
-      const cita = { nombre: nom, servicio: srv.nombre, dia, hora: horaElegida, startMin, endMin };
+      const cita = { nombre: nom, servicio: srv.nombre, dia, hora: horaElegida, startMin, endMin, ficha: ultimaFicha };
 
       const citas = JSON.parse(localStorage.getItem("identiva_citas") || "[]");
       citas.push(cita);
