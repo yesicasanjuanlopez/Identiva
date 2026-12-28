@@ -6,16 +6,19 @@
   <title>Identiva — Auténticamente tú</title>
   <style>
     body { font-family: system-ui, sans-serif; margin: 0; background: #faf8f5; color: #222; }
-    .box { max-width: 620px; margin: 32px auto; padding: 26px; background: #fff; border: 1px solid #e6e0d6; border-radius: 16px; text-align: center; }
+    .box { max-width: 640px; margin: 32px auto; padding: 26px; background: #fff; border: 1px solid #e6e0d6; border-radius: 16px; text-align: center; }
     .brand { font-size: 28px; letter-spacing: .16em; margin: 0; color: #223329; }
     .tag { font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: #5b6b61; margin: 6px 0 18px; }
-    .btns { display: flex; flex-direction: column; gap: 10px; max-width: 380px; margin: 18px auto 0; }
+    .btns { display: flex; flex-direction: column; gap: 10px; max-width: 440px; margin: 18px auto 0; }
     .quick-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 4px; }
     button { padding: 12px 14px; border-radius: 10px; border: 1px solid #2f4538; background: #fff; color: #2f4538; font-weight: 600; cursor: pointer; font-size: 13px; }
     button.active, button.primary { background: #2f4538; color: #fff; }
     button:disabled { opacity: .45; cursor: not-allowed; }
+    .srv-btn { display: flex; flex-direction: column; align-items: center; gap: 4px; line-height: 1.25; }
+    .srv-badge { font-size: 10px; font-weight: 500; opacity: .78; }
     .panel { text-align: left; margin-top: 22px; padding-top: 18px; border-top: 1px solid #eee; display: none; }
     .sec-title { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: #5b6b61; margin: 18px 0 6px; padding-bottom: 4px; border-bottom: 1px solid #ece8e0; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
     label { display: block; margin-top: 12px; font-size: 14px; font-weight: 600; }
     select, input, textarea { width: 100%; padding: 10px; margin-top: 6px; border: 1px solid #ccc; border-radius: 8px; box-sizing: border-box; font-family: inherit; font-size: 14px; }
     textarea { resize: vertical; min-height: 60px; }
@@ -27,6 +30,9 @@
     .horarios { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
     .msg { margin-top: 12px; font-size: 14px; color: #2f4538; }
     .srv-card { padding: 10px 12px; border: 1px solid #ece8e0; border-radius: 10px; margin-bottom: 10px; background: #fcfbf9; font-size: 13px; line-height: 1.45; }
+    @media (max-width: 520px) {
+      .quick-grid, .grid-2 { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
@@ -37,21 +43,15 @@
 
     <div class="btns">
       <button id="btn-agenda" onclick="abrir('agenda')">Agendar cita</button>
-      <button id="btn-encuesta" onclick="abrir('encuesta')">Realizar encuesta</button>
+      <button id="btn-encuesta" onclick="abrir('encuesta')">Realizar encuesta / Asesórame</button>
       <button id="btn-servicios" onclick="abrir('servicios')">Servicios disponibles</button>
 
-      <div class="sec-title" style="text-align:center;margin-top:12px">Agenda directa (sin encuesta)</div>
-      <div class="quick-grid">
-        <button type="button" onclick="irDirecto('Cejas con y sin pigmentación')">Cejas</button>
-        <button type="button" onclick="irDirecto('Pestañas punto')">Pestañas punto</button>
-        <button type="button" onclick="irDirecto('Epilación de bozo')">Epilación bozo</button>
-        <button type="button" onclick="irDirecto('Epilación de axilas')">Epilación axilas</button>
-        <button type="button" onclick="irDirecto('Epilación de piernas')">Epilación piernas</button>
-        <button type="button" onclick="irDirecto('Masajes relajantes')">Masajes relajantes</button>
-      </div>
+      <div class="sec-title" style="text-align:center;margin-top:12px">Todos los servicios</div>
+      <div class="quick-grid" id="grid-todos-servicios"></div>
     </div>
 
     <div id="panel-encuesta" class="panel">
+      <h3 style="margin:0 0 12px;font-size:17px;color:#223329">Realizar encuesta / Asesórame</h3>
       <form id="form-encuesta" onsubmit="analizarEncuesta(event)">
         <div class="sec-title">1. Perfil y tipo de piel</div>
 
@@ -148,6 +148,32 @@
             <label>Peso actual (kg)
               <input id="red-peso" type="number" step="0.1" min="35" max="250" placeholder="Ej: 62.5" />
             </label>
+
+            <div class="sec-title" style="margin-top:16px">Medidas corporales (cm, opcionales)</div>
+            <div class="grid-2">
+              <label>Cintura (cm)
+                <input id="red-cintura" type="number" step="0.5" min="40" max="200" placeholder="Ej: 72" />
+              </label>
+              <label>Abdomen alto (cm)
+                <input id="red-abdomen-alto" type="number" step="0.5" min="40" max="200" placeholder="Ej: 78" />
+              </label>
+              <label>Abdomen bajo (cm)
+                <input id="red-abdomen-bajo" type="number" step="0.5" min="40" max="200" placeholder="Ej: 88" />
+              </label>
+              <label>Cadera (cm)
+                <input id="red-cadera" type="number" step="0.5" min="50" max="220" placeholder="Ej: 98" />
+              </label>
+              <label>Muslo derecho (cm)
+                <input id="red-muslo-der" type="number" step="0.5" min="30" max="120" placeholder="Ej: 56" />
+              </label>
+              <label>Muslo izquierdo (cm)
+                <input id="red-muslo-izq" type="number" step="0.5" min="30" max="120" placeholder="Ej: 56" />
+              </label>
+            </div>
+            <label>Otras medidas / notas (opcional)
+              <input id="red-otras-medidas" placeholder="Ej: Brazos 29 cm, espalda baja..." />
+            </label>
+
             <label>¿Qué área deseas moldear?
               <textarea id="red-area" placeholder="Escribe libremente la zona (ej: abdomen bajo, cintura, espalda baja, muslos)..."></textarea>
             </label>
@@ -228,12 +254,26 @@
       { nombre: "Epilación de piernas", min: 45, sesiones: "Según crecimiento (mantenimiento)", frecuencia: "Cada 3–4 semanas", beneficios: "Suavidad prolongada y acabado uniforme en la zona." }
     ];
 
+    const CON_ENCUESTA = new Set([
+      "Facial básica",
+      "Higiene facial profunda",
+      "Micropunción con Dermapen",
+      "Porcelanización facial",
+      "Peeling químico",
+      "Pasta ácida",
+      "Mesoterapia facial",
+      "Plasma rico en plaquetas",
+      "Masajes reductores"
+    ]);
+
     const SLOTS = ["09:00", "10:30", "12:00", "14:00", "15:30", "17:00"];
     let horaElegida = "";
     let ultimaFicha = null;
 
     const sel = document.getElementById("servicio-agenda");
     const contSrv = document.getElementById("lista-servicios");
+    const gridSrv = document.getElementById("grid-todos-servicios");
+
     SERVICIOS.forEach(s => {
       const opt = document.createElement("option");
       opt.value = s.nombre;
@@ -248,6 +288,29 @@
         <span><strong>Beneficios:</strong> ${s.beneficios}</span>
       `;
       contSrv.appendChild(card);
+
+      const requiereEncuesta = CON_ENCUESTA.has(s.nombre);
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "srv-btn";
+      btn.innerHTML = `
+        <span>${s.nombre}</span>
+        <span class="srv-badge">${s.min} min · ${requiereEncuesta ? "Con encuesta" : "Agenda directa"}</span>
+      `;
+      btn.onclick = () => {
+        if (s.nombre === "Masajes reductores") {
+          abrir("encuesta");
+          document.getElementById("objetivo").value = "Masajes reductores";
+          alCambiarObjetivo();
+          return;
+        }
+        if (requiereEncuesta) {
+          abrir("encuesta");
+          return;
+        }
+        irDirecto(s.nombre);
+      };
+      gridSrv.appendChild(btn);
     });
 
     function esReductores(obj) {
@@ -329,8 +392,28 @@
         const detalleSalud = document.getElementById("red-detalle-salud").value.trim();
         const sens = document.getElementById("red-sensibilidad").value;
 
+        const medidas = {
+          cintura: document.getElementById("red-cintura")?.value || "",
+          abdomenAlto: document.getElementById("red-abdomen-alto")?.value || "",
+          abdomenBajo: document.getElementById("red-abdomen-bajo")?.value || "",
+          cadera: document.getElementById("red-cadera")?.value || "",
+          musloDer: document.getElementById("red-muslo-der")?.value || "",
+          musloIzq: document.getElementById("red-muslo-izq")?.value || "",
+          otras: document.getElementById("red-otras-medidas")?.value.trim() || ""
+        };
+
+        const resumenMedidas = [
+          medidas.cintura && `Cintura ${medidas.cintura} cm`,
+          medidas.abdomenAlto && `Abd. alto ${medidas.abdomenAlto} cm`,
+          medidas.abdomenBajo && `Abd. bajo ${medidas.abdomenBajo} cm`,
+          medidas.cadera && `Cadera ${medidas.cadera} cm`,
+          medidas.musloDer && `Muslo der. ${medidas.musloDer} cm`,
+          medidas.musloIzq && `Muslo izq. ${medidas.musloIzq} cm`,
+          medidas.otras
+        ].filter(Boolean).join(" · ") || "Sin registrar";
+
         const srv = SERVICIOS.find(x => x.nombre === "Masajes reductores");
-        ultimaFicha = { tipo: "reductores", edad, peso, area, enfermedad, detalleSalud, sens, tieneFoto, recomendacion: srv.nombre };
+        ultimaFicha = { tipo: "reductores", edad, peso, medidas, area, enfermedad, detalleSalud, sens, tieneFoto, recomendacion: srv.nombre };
         sel.value = srv.nombre;
 
         const alerta = (enfermedad !== "Ninguna" || Boolean(detalleSalud))
@@ -346,7 +429,8 @@
           </div>
           ${alerta}
           <div class="ficha-resumen">
-            <strong>Ficha reductores:</strong> Edad ${edad} · Peso ${peso} kg · Área: ${area} · Sensibilidad: ${sens} · Foto: ${tieneFoto ? "Adjunta" : "No adjunta"}
+            <strong>Ficha reductores:</strong> Edad ${edad} · Peso ${peso} kg · Área: ${area} · Sensibilidad: ${sens} · Foto: ${tieneFoto ? "Adjunta" : "No adjunta"}<br>
+            <strong>Medidas:</strong> ${resumenMedidas}
           </div>
           <button type="button" class="primary" style="margin-top:12px" onclick="abrir('agenda')">Agendar Masajes reductores</button>
         `;
