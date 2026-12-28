@@ -5,236 +5,435 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Identiva — Auténticamente tú</title>
   <style>
-    body { font-family: system-ui, sans-serif; margin: 0; background: #faf8f5; color: #222; }
-    .box { max-width: 640px; margin: 32px auto; padding: 26px; background: #fff; border: 1px solid #e6e0d6; border-radius: 16px; text-align: center; }
-    .brand { font-size: 28px; letter-spacing: .16em; margin: 0; color: #223329; }
-    .tag { font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: #5b6b61; margin: 6px 0 18px; }
-    .btns { display: flex; flex-direction: column; gap: 10px; max-width: 440px; margin: 18px auto 0; }
-    .quick-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 4px; }
-    button { padding: 12px 14px; border-radius: 10px; border: 1px solid #2f4538; background: #fff; color: #2f4538; font-weight: 600; cursor: pointer; font-size: 13px; }
-    button.active, button.primary { background: #2f4538; color: #fff; }
-    button:disabled { opacity: .45; cursor: not-allowed; }
-    .srv-btn { display: flex; flex-direction: column; align-items: center; gap: 4px; line-height: 1.25; }
-    .srv-badge { font-size: 10px; font-weight: 500; opacity: .78; }
-    .panel { text-align: left; margin-top: 22px; padding-top: 18px; border-top: 1px solid #eee; display: none; }
-    .sec-title { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: #5b6b61; margin: 18px 0 6px; padding-bottom: 4px; border-bottom: 1px solid #ece8e0; }
+    :root {
+      --bg: #f6f3ee;
+      --card: #ffffff;
+      --ink: #1e2923;
+      --muted: #617066;
+      --line: #e6e0d6;
+      --forest: #2b4235;
+      --forest-soft: #eef3f0;
+      --accent: #b89b72;
+      --warn-bg: #fcf5ea;
+      --warn-line: #ebd3ad;
+      --warn-ink: #6b4714;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #fbf9f6 0%, var(--bg) 65%);
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap { max-width: 600px; margin: 20px auto 48px; padding: 0 14px; }
+    .box {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 28px 22px;
+      box-shadow: 0 14px 40px rgba(30, 41, 35, 0.06);
+    }
+    .hero { text-align: center; padding-bottom: 18px; border-bottom: 1px solid #f0ece4; }
+    .brand { font-size: 28px; letter-spacing: .22em; margin: 0; font-weight: 500; color: var(--forest); }
+    .tag { font-size: 11px; letter-spacing: .24em; text-transform: uppercase; color: var(--muted); margin-top: 6px; }
+    .hero-sub { margin: 14px 0 0; font-size: 14px; color: var(--muted); line-height: 1.5; }
+
+    .nav-stack { display: flex; flex-direction: column; gap: 10px; margin-top: 20px; }
+    button {
+      font-family: inherit;
+      border-radius: 14px;
+      border: 1px solid var(--forest);
+      background: #fff;
+      color: var(--forest);
+      font-weight: 600;
+      font-size: 14px;
+      padding: 13px 16px;
+      cursor: pointer;
+      transition: transform .12s ease, background .15s ease, color .15s ease;
+    }
+    button:active { transform: scale(.99); }
+    button.primary, button.active { background: var(--forest); color: #fff; }
+    button.ghost { border-color: var(--line); color: var(--muted); background: #faf9f7; }
+    button.danger { border-color: #9e3b3b; color: #9e3b3b; background: #fff8f8; }
+    button.mini { padding: 8px 12px; font-size: 12px; border-radius: 10px; }
+    button:disabled { opacity: .4; cursor: not-allowed; }
+
+    .panel { display: none; margin-top: 22px; }
+    .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+    .panel-title { margin: 0; font-size: 18px; font-weight: 600; color: var(--forest); }
+
+    .progress-wrap { margin-bottom: 18px; }
+    .progress-meta { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+    .progress-track { height: 6px; background: #ece8e0; border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; width: 33%; background: linear-gradient(90deg, var(--forest), var(--accent)); transition: width .28s ease; }
+
+    .step { display: none; animation: fadeIn .2s ease; }
+    .step.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+    .q-card {
+      background: #fcfbf9;
+      border: 1px solid #ede8df;
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+    .q-label { display: block; font-size: 14px; font-weight: 600; color: var(--ink); margin-bottom: 8px; }
+    .q-hint { font-size: 12px; color: var(--muted); margin: -4px 0 8px; }
+
+    select, input, textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid #dcd5c9;
+      border-radius: 12px;
+      background: #fff;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 15px;
+      outline: none;
+      transition: border-color .15s ease, box-shadow .15s ease;
+    }
+    select:focus, input:focus, textarea:focus {
+      border-color: var(--forest);
+      box-shadow: 0 0 0 3px rgba(43, 66, 53, .1);
+    }
+    textarea { min-height: 74px; resize: vertical; }
+
     .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-    label { display: block; margin-top: 12px; font-size: 14px; font-weight: 600; }
-    select, input, textarea { width: 100%; padding: 10px; margin-top: 6px; border: 1px solid #ccc; border-radius: 8px; box-sizing: border-box; font-family: inherit; font-size: 14px; }
-    textarea { resize: vertical; min-height: 60px; }
-    .preview { margin-top: 10px; max-height: 180px; border-radius: 10px; display: none; object-fit: cover; width: 100%; }
-    .diag { margin-top: 16px; padding: 16px; border-radius: 10px; background: #f3f6f4; display: none; font-size: 14px; line-height: 1.5; }
-    .protocolo-box { margin-top: 10px; padding: 12px; border-radius: 8px; background: #fff; border: 1px solid #d9e2dc; font-size: 13px; }
-    .ficha-resumen { margin-top: 10px; padding-top: 10px; border-top: 1px solid #d9e2dc; font-size: 13px; color: #334; }
-    .alerta { margin-top: 8px; padding: 10px; border-radius: 8px; background: #fff4e5; border: 1px solid #f0d2a8; color: #6e4610; font-size: 13px; }
+    .step-actions { display: flex; gap: 10px; margin-top: 16px; }
+    .step-actions button { flex: 1; }
+
+    .preview { margin-top: 10px; max-height: 200px; width: 100%; object-fit: cover; border-radius: 14px; display: none; border: 1px solid var(--line); }
+
+    .diag {
+      margin-top: 16px;
+      padding: 18px;
+      border-radius: 18px;
+      background: var(--forest-soft);
+      border: 1px solid #d4dfd8;
+      display: none;
+      font-size: 14px;
+      line-height: 1.55;
+    }
+    .protocolo-box {
+      margin-top: 10px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: #fff;
+      border: 1px solid #dce5df;
+      font-size: 13px;
+    }
+    .ficha-resumen { margin-top: 10px; padding-top: 10px; border-top: 1px solid #d4dfd8; font-size: 12.5px; color: #36473d; }
+    .alerta {
+      margin-top: 10px;
+      padding: 11px 13px;
+      border-radius: 12px;
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-line);
+      color: var(--warn-ink);
+      font-size: 13px;
+    }
+
+    .filter-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .srv-card, .cita-card {
+      padding: 14px 16px;
+      border: 1px solid #ece7dd;
+      border-radius: 16px;
+      margin-bottom: 10px;
+      background: #fcfbf9;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .srv-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .srv-badge {
+      font-size: 11px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--forest-soft);
+      color: var(--forest);
+      white-space: nowrap;
+      font-weight: 600;
+    }
+    .srv-badge.directa { background: #f6efe4; color: #6e5229; }
+    .srv-footer { margin-top: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+
     .horarios { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
-    .msg { margin-top: 12px; font-size: 14px; color: #2f4538; }
-    .srv-card { padding: 10px 12px; border: 1px solid #ece8e0; border-radius: 10px; margin-bottom: 10px; background: #fcfbf9; font-size: 13px; line-height: 1.45; }
-    @media (max-width: 520px) {
-      .quick-grid, .grid-2 { grid-template-columns: 1fr; }
+    .msg { margin-top: 12px; font-size: 14px; color: var(--forest); font-weight: 600; }
+    .msg.error { color: #9e3b3b; }
+
+    .admin-foot { margin-top: 22px; text-align: center; }
+    .admin-link {
+      background: none; border: none; color: var(--muted); font-size: 12px; font-weight: 500;
+      padding: 6px 10px; text-decoration: underline; text-underline-offset: 3px;
+    }
+    pre.json-out {
+      background: #1e2923; color: #eef3f0; padding: 12px; border-radius: 12px;
+      font-size: 11.5px; overflow: auto; max-height: 220px; display: none; text-align: left;
+    }
+
+    @media (max-width: 500px) {
+      .box { padding: 22px 16px; border-radius: 20px; }
+      .grid-2 { grid-template-columns: 1fr; }
+      .horarios { grid-template-columns: repeat(2, 1fr); }
     }
   </style>
 </head>
 <body>
-  <div class="box">
-    <h1 class="brand">IDENTIVA</h1>
-    <div class="tag">Auténticamente tú</div>
-    <h2 style="margin:0 0 12px;font-size:20px;font-weight:600">Bienvenida a Identiva</h2>
+  <div class="wrap">
+    <div class="box">
+      <header class="hero">
+        <h1 class="brand">IDENTIVA</h1>
+        <div class="tag">Auténticamente tú</div>
+        <p class="hero-sub">Asesoría estética personalizada y agenda en Barranquilla.</p>
 
-    <div class="btns">
-      <button id="btn-agenda" onclick="abrir('agenda')">Agendar cita</button>
-      <button id="btn-encuesta" onclick="abrir('encuesta')">Realizar encuesta / Asesórame</button>
-      <button id="btn-servicios" onclick="abrir('servicios')">Servicios disponibles</button>
-
-      <div class="sec-title" style="text-align:center;margin-top:12px">Todos los servicios</div>
-      <div class="quick-grid" id="grid-todos-servicios"></div>
-    </div>
-
-    <div id="panel-encuesta" class="panel">
-      <h3 style="margin:0 0 12px;font-size:17px;color:#223329">Realizar encuesta / Asesórame</h3>
-      <form id="form-encuesta" onsubmit="analizarEncuesta(event)">
-        <div class="sec-title">1. Perfil y tipo de piel</div>
-
-        <!-- Pregunta 1 -->
-        <label>Edad
-          <input id="edad" type="number" min="12" max="100" placeholder="Ej: 28" required />
-        </label>
-
-        <!-- Pregunta 2: lo que desea mejorar -->
-        <label>¿Qué buscas mejorar hoy?
-          <select id="objetivo" required onchange="alCambiarObjetivo()">
-            <option value="">Selecciona...</option>
-            <option value="Masajes reductores">Masajes reductores (moldear cuerpo)</option>
-            <option value="manchas_deshidratacion">Manchas + deshidratación</option>
-            <option value="Limpieza suave / primera vez">Limpieza suave / primera vez</option>
-            <option value="Poros tapados / puntos negros">Poros tapados / puntos negros</option>
-            <option value="Manchas / renovación">Manchas / renovación</option>
-            <option value="Brillo para evento">Brillo para evento</option>
-            <option value="Textura / cicatrices leves">Textura / cicatrices leves</option>
-            <option value="Hidratación profunda">Hidratación profunda</option>
-            <option value="Rugosidad localizada">Rugosidad localizada</option>
-          </select>
-        </label>
-
-        <!-- Resto oculto hasta escoger objetivo -->
-        <div id="resto-encuesta" style="display:none">
-          <div id="campos-perfil-facial">
-            <label>¿Cómo sientes tu piel habitualmente?
-              <select id="tipo-piel">
-                <option value="">Selecciona...</option>
-                <option>Normal / equilibrada</option>
-                <option>Seca o tirante</option>
-                <option>Grasa / brillo frecuente</option>
-                <option>Mixta (zona T grasa)</option>
-                <option>Sensible / reactiva</option>
-              </select>
-            </label>
-            <label>Sensibilidad de tu piel
-              <select id="sensibilidad">
-                <option>Baja</option>
-                <option>Media</option>
-                <option>Alta (se irrita fácil)</option>
-              </select>
-            </label>
-          </div>
-
-          <div class="sec-title">2. Antecedentes y ficha técnica</div>
-
-          <!-- Ficha facial -->
-          <div id="ficha-facial">
-            <label>¿Te has realizado tratamientos faciales o estéticos antes?
-              <select id="tratamientos-previos">
-                <option>No, es mi primera vez</option>
-                <option>Sí, limpiezas o hidrataciones</option>
-                <option>Sí, peelings / ácidos / dermapen</option>
-                <option>Sí, otros procedimientos estéticos</option>
-              </select>
-            </label>
-            <label>¿Cuál y hace cuánto? (opcional)
-              <input id="detalle-previos" placeholder="Ej: Peeling hace 3 meses" />
-            </label>
-            <label>¿Te has realizado procedimientos en las últimas 2 semanas?
-              <select id="reciente">
-                <option>No</option>
-                <option>Sí</option>
-              </select>
-            </label>
-            <label>¿Tienes alguna enfermedad o condición que altere tu piel? (acné severo, rosácea, dermatitis, alergias, embarazo, etc.)
-              <select id="condicion-piel">
-                <option>Ninguna</option>
-                <option>Sí, tengo una condición o alergia</option>
-              </select>
-            </label>
-            <label>Especifica la condición, alergias o medicamentos actuales (opcional)
-              <textarea id="detalle-condicion" placeholder="Ej: Rosácea leve, alergia a fragancias, uso de retinoides..."></textarea>
-            </label>
-            <label>¿Tienes seguimiento actual con dermatólogo?
-              <select id="dermatologo">
-                <option>No</option>
-                <option>Sí</option>
-              </select>
-            </label>
-            <label>¿Te expones mucho al sol sin protector solar?
-              <select id="sol">
-                <option>No, uso protector solar</option>
-                <option>A veces</option>
-                <option>Sí, exposición frecuente</option>
-              </select>
-            </label>
-          </div>
-
-          <!-- Ficha corporal (Masajes reductores / Moldear cuerpo) -->
-          <div id="ficha-reductores" style="display:none">
-            <label>Peso actual (kg)
-              <input id="red-peso" type="number" step="0.1" min="35" max="250" placeholder="Ej: 62.5" />
-            </label>
-
-            <div class="sec-title" style="margin-top:16px">Medidas corporales (cm, opcionales)</div>
-            <div class="grid-2">
-              <label>Cintura (cm)
-                <input id="red-cintura" type="number" step="0.5" min="40" max="200" placeholder="Ej: 72" />
-              </label>
-              <label>Abdomen alto (cm)
-                <input id="red-abdomen-alto" type="number" step="0.5" min="40" max="200" placeholder="Ej: 78" />
-              </label>
-              <label>Abdomen bajo (cm)
-                <input id="red-abdomen-bajo" type="number" step="0.5" min="40" max="200" placeholder="Ej: 88" />
-              </label>
-              <label>Cadera (cm)
-                <input id="red-cadera" type="number" step="0.5" min="50" max="220" placeholder="Ej: 98" />
-              </label>
-              <label>Muslo derecho (cm)
-                <input id="red-muslo-der" type="number" step="0.5" min="30" max="120" placeholder="Ej: 56" />
-              </label>
-              <label>Muslo izquierdo (cm)
-                <input id="red-muslo-izq" type="number" step="0.5" min="30" max="120" placeholder="Ej: 56" />
-              </label>
-            </div>
-            <label>Otras medidas / notas (opcional)
-              <input id="red-otras-medidas" placeholder="Ej: Brazos 29 cm, espalda baja..." />
-            </label>
-
-            <label>¿Qué área deseas moldear?
-              <textarea id="red-area" placeholder="Escribe libremente la zona (ej: abdomen bajo, cintura, espalda baja, muslos)..."></textarea>
-            </label>
-            <label>¿Tienes alguna enfermedad o condición de salud?
-              <select id="red-enfermedad">
-                <option value="">Selecciona...</option>
-                <option>Ninguna</option>
-                <option>Circulatorias / várices</option>
-                <option>Hipertensión / presión alta</option>
-                <option>Retención de líquidos marcada</option>
-                <option>Embarazo o posparto reciente</option>
-                <option>Alergias o sensibilidad en piel</option>
-                <option>Otra condición médica</option>
-              </select>
-            </label>
-            <label>Especifica enfermedad, medicación o cirugías recientes (opcional)
-              <textarea id="red-detalle-salud" placeholder="Ej: Tomo antihipertensivos, cesárea hace 8 meses, sin alergias..."></textarea>
-            </label>
-            <label>Sensibilidad al masaje / presión
-              <select id="red-sensibilidad">
-                <option>Baja</option>
-                <option>Media</option>
-                <option>Alta</option>
-              </select>
-            </label>
-          </div>
-
-          <div class="sec-title">3. Valoración visual</div>
-          <label id="lbl-foto">Foto de la zona
-            <input id="foto" type="file" accept="image/*" capture="environment" onchange="verFoto(this)" />
-          </label>
-          <img id="preview" class="preview" alt="Vista previa" />
-
-          <button class="primary" type="submit" style="width:100%;margin-top:16px">Analizar y generar ficha</button>
+        <div class="nav-stack">
+          <button id="btn-agenda" onclick="abrir('agenda')">Agendar cita</button>
+          <button id="btn-encuesta" onclick="abrir('encuesta')">Realizar encuesta / Asesórame</button>
+          <button id="btn-servicios" onclick="abrir('servicios')">Mis servicios</button>
         </div>
-      </form>
+      </header>
 
-      <div id="diag" class="diag"></div>
-    </div>
+      <!-- PANEL ENCUESTA POR PASOS -->
+      <section id="panel-encuesta" class="panel">
+        <div class="panel-head">
+          <h2 class="panel-title">Realizar encuesta / Asesórame</h2>
+          <button type="button" class="ghost mini" onclick="cerrarPaneles()">Cerrar</button>
+        </div>
 
-    <div id="panel-agenda" class="panel">
-      <label>Servicio
-        <select id="servicio-agenda" onchange="renderInfoAgenda()"></select>
-      </label>
-      <div id="info-agenda" class="protocolo-box"></div>
-      <label>Día
-        <input id="dia" type="date" onchange="renderHorarios()" />
-      </label>
-      <div id="horarios" class="horarios"></div>
-      <label>Tu nombre <input id="nombre" placeholder="Nombre completo" /></label>
-      <button class="primary" style="width:100%;margin-top:14px" onclick="guardarCita()">Confirmar reserva</button>
-      <div id="msg-agenda" class="msg"></div>
-    </div>
+        <div class="progress-wrap">
+          <div class="progress-meta">
+            <span id="step-label">Paso 1 de 3 · Inicio</span>
+            <span id="step-pct">33%</span>
+          </div>
+          <div class="progress-track"><div id="progress-fill" class="progress-fill"></div></div>
+        </div>
 
-    <div id="panel-servicios" class="panel">
-      <div id="lista-servicios"></div>
+        <form id="form-encuesta" novalidate onsubmit="analizarEncuesta(event)">
+          <!-- Paso 1 -->
+          <div id="step-1" class="step active">
+            <div class="q-card">
+              <label class="q-label" for="edad">1. Edad</label>
+              <input id="edad" type="number" min="12" max="100" placeholder="Ej: 28" oninput="validarPaso1()" />
+            </div>
+
+            <div class="q-card">
+              <label class="q-label" for="objetivo">2. ¿Qué buscas mejorar hoy?</label>
+              <select id="objetivo" onchange="alCambiarObjetivo()">
+                <option value="">Selecciona...</option>
+                <option value="Masajes reductores">Masajes reductores (moldear cuerpo)</option>
+                <option value="manchas_deshidratacion">Manchas + deshidratación</option>
+                <option value="Limpieza suave / primera vez">Limpieza suave / primera vez</option>
+                <option value="Poros tapados / puntos negros">Poros tapados / puntos negros</option>
+                <option value="Manchas / renovación">Manchas / renovación</option>
+                <option value="Brillo para evento">Brillo para evento</option>
+                <option value="Textura / cicatrices leves">Textura / cicatrices leves</option>
+                <option value="Hidratación profunda">Hidratación profunda</option>
+                <option value="Rugosidad localizada">Rugosidad localizada</option>
+              </select>
+            </div>
+
+            <div id="msg-paso1" class="msg error"></div>
+
+            <div class="step-actions">
+              <button id="btn-next-1" type="button" class="primary" disabled onclick="irPaso(2)">Continuar</button>
+            </div>
+          </div>
+
+          <!-- Paso 2 -->
+          <div id="step-2" class="step">
+            <div id="campos-perfil-facial">
+              <div class="q-card">
+                <label class="q-label" for="tipo-piel">¿Cómo sientes tu piel habitualmente?</label>
+                <select id="tipo-piel">
+                  <option value="">Selecciona...</option>
+                  <option>Normal / equilibrada</option>
+                  <option>Seca o tirante</option>
+                  <option>Grasa / brillo frecuente</option>
+                  <option>Mixta (zona T grasa)</option>
+                  <option>Sensible / reactiva</option>
+                </select>
+              </div>
+              <div class="q-card">
+                <label class="q-label" for="sensibilidad">Sensibilidad de tu piel</label>
+                <select id="sensibilidad">
+                  <option>Baja</option>
+                  <option>Media</option>
+                  <option>Alta (se irrita fácil)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="q-card">
+              <div class="q-label" style="margin-bottom:10px;color:var(--forest)">2. Antecedentes y ficha técnica</div>
+
+              <div id="ficha-facial">
+                <label class="q-label" for="tratamientos-previos">¿Te has realizado tratamientos faciales o estéticos antes?</label>
+                <select id="tratamientos-previos">
+                  <option>No, es mi primera vez</option>
+                  <option>Sí, limpiezas o hidrataciones</option>
+                  <option>Sí, peelings / ácidos / dermapen</option>
+                  <option>Sí, otros procedimientos estéticos</option>
+                </select>
+
+                <label class="q-label" for="detalle-previos" style="margin-top:12px">¿Cuál y hace cuánto? (opcional)</label>
+                <input id="detalle-previos" placeholder="Ej: Peeling hace 3 meses" />
+
+                <label class="q-label" for="reciente" style="margin-top:12px">¿Procedimientos en las últimas 2 semanas?</label>
+                <select id="reciente"><option>No</option><option>Sí</option></select>
+
+                <label class="q-label" for="condicion-piel" style="margin-top:12px">¿Condición que altere tu piel?</label>
+                <select id="condicion-piel">
+                  <option>Ninguna</option>
+                  <option>Sí, tengo una condición o alergia</option>
+                </select>
+
+                <label class="q-label" for="detalle-condicion" style="margin-top:12px">Especifica condición, alergias o medicamentos</label>
+                <textarea id="detalle-condicion" placeholder="Ej: Rosácea leve, alergia a fragancias, retinoides..."></textarea>
+
+                <div class="grid-2" style="margin-top:12px">
+                  <div>
+                    <label class="q-label" for="dermatologo">¿Dermatólogo actual?</label>
+                    <select id="dermatologo"><option>No</option><option>Sí</option></select>
+                  </div>
+                  <div>
+                    <label class="q-label" for="sol">Exposición solar sin filtro</label>
+                    <select id="sol">
+                      <option>No, uso protector</option>
+                      <option>A veces</option>
+                      <option>Sí, frecuente</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <div id="ficha-reductores" style="display:none">
+                <label class="q-label" for="red-peso">Peso actual (kg)</label>
+                <input id="red-peso" type="number" step="0.1" min="35" max="250" placeholder="Ej: 62.5" />
+
+                <div class="q-label" style="margin-top:14px">Medidas corporales (cm, opcionales)</div>
+                <div class="grid-2">
+                  <div><label class="q-hint" for="red-cintura">Cintura</label><input id="red-cintura" type="number" step="0.5" placeholder="Ej: 72" /></div>
+                  <div><label class="q-hint" for="red-abdomen-alto">Abdomen alto</label><input id="red-abdomen-alto" type="number" step="0.5" placeholder="Ej: 78" /></div>
+                  <div><label class="q-hint" for="red-abdomen-bajo">Abdomen bajo</label><input id="red-abdomen-bajo" type="number" step="0.5" placeholder="Ej: 88" /></div>
+                  <div><label class="q-hint" for="red-cadera">Cadera</label><input id="red-cadera" type="number" step="0.5" placeholder="Ej: 98" /></div>
+                  <div><label class="q-hint" for="red-muslo-der">Muslo derecho</label><input id="red-muslo-der" type="number" step="0.5" placeholder="Ej: 56" /></div>
+                  <div><label class="q-hint" for="red-muslo-izq">Muslo izquierdo</label><input id="red-muslo-izq" type="number" step="0.5" placeholder="Ej: 56" /></div>
+                </div>
+                <label class="q-hint" for="red-otras-medidas" style="margin-top:8px">Otras medidas / notas</label>
+                <input id="red-otras-medidas" placeholder="Ej: Brazos 29 cm, espalda baja..." />
+
+                <label class="q-label" for="red-area" style="margin-top:14px">¿Qué área deseas moldear?</label>
+                <textarea id="red-area" placeholder="Escribe libremente la zona (ej: abdomen bajo, cintura, espalda baja, muslos)..."></textarea>
+
+                <label class="q-label" for="red-enfermedad" style="margin-top:12px">Enfermedad o condición de salud</label>
+                <select id="red-enfermedad">
+                  <option value="">Selecciona...</option>
+                  <option>Ninguna</option>
+                  <option>Circulatorias / várices</option>
+                  <option>Hipertensión / presión alta</option>
+                  <option>Retención de líquidos marcada</option>
+                  <option>Embarazo o posparto reciente</option>
+                  <option>Alergias o sensibilidad en piel</option>
+                  <option>Otra condición médica</option>
+                </select>
+
+                <label class="q-label" for="red-detalle-salud" style="margin-top:12px">Detalles, medicación o cirugías recientes</label>
+                <textarea id="red-detalle-salud" placeholder="Ej: Tomo antihipertensivos, cesárea hace 8 meses..."></textarea>
+
+                <label class="q-label" for="red-sensibilidad" style="margin-top:12px">Sensibilidad al masaje / presión</label>
+                <select id="red-sensibilidad"><option>Baja</option><option>Media</option><option>Alta</option></select>
+              </div>
+            </div>
+
+            <div id="msg-paso2" class="msg error"></div>
+
+            <div class="step-actions">
+              <button type="button" class="ghost" onclick="irPaso(1)">Atrás</button>
+              <button type="button" class="primary" onclick="irPaso(3)">Continuar</button>
+            </div>
+          </div>
+
+          <!-- Paso 3 -->
+          <div id="step-3" class="step">
+            <div class="q-card">
+              <label id="lbl-foto" class="q-label" for="foto">3. Valoración visual · Foto de la zona</label>
+              <input id="foto" type="file" accept="image/*" capture="environment" onchange="verFoto(this)" />
+              <img id="preview" class="preview" alt="Vista previa" />
+            </div>
+
+            <div id="msg-paso3" class="msg error"></div>
+
+            <div class="step-actions">
+              <button type="button" class="ghost" onclick="irPaso(2)">Atrás</button>
+              <button type="submit" class="primary">Analizar y generar ficha</button>
+            </div>
+          </div>
+        </form>
+
+        <div id="diag" class="diag"></div>
+      </section>
+
+      <!-- PANEL MIS SERVICIOS -->
+      <section id="panel-servicios" class="panel">
+        <div class="panel-head">
+          <h2 class="panel-title">Mis servicios</h2>
+          <button type="button" class="ghost mini" onclick="cerrarPaneles()">Cerrar</button>
+        </div>
+        <div class="filter-row">
+          <button type="button" class="mini active" id="flt-todos" onclick="filtrarServicios('todos')">Todos (15)</button>
+          <button type="button" class="mini" id="flt-encuesta" onclick="filtrarServicios('encuesta')">Con encuesta</button>
+          <button type="button" class="mini" id="flt-directa" onclick="filtrarServicios('directa')">Agenda directa</button>
+        </div>
+        <div id="lista-servicios"></div>
+      </section>
+
+      <!-- PANEL AGENDA -->
+      <section id="panel-agenda" class="panel">
+        <div class="panel-head">
+          <h2 class="panel-title">Agendar cita</h2>
+          <button type="button" class="ghost mini" onclick="cerrarPaneles()">Cerrar</button>
+        </div>
+        <div class="q-card">
+          <label class="q-label" for="servicio-agenda">Servicio</label>
+          <select id="servicio-agenda" onchange="renderInfoAgenda()"></select>
+          <div id="info-agenda" class="protocolo-box"></div>
+
+          <label class="q-label" for="dia" style="margin-top:14px">Día</label>
+          <input id="dia" type="date" onchange="renderHorarios()" />
+          <div id="horarios" class="horarios"></div>
+
+          <label class="q-label" for="nombre" style="margin-top:14px">Tu nombre</label>
+          <input id="nombre" placeholder="Nombre completo" />
+
+          <button class="primary" style="width:100%;margin-top:16px" onclick="guardarCita()">Confirmar reserva</button>
+          <div id="msg-agenda" class="msg"></div>
+        </div>
+      </section>
+
+      <!-- PANEL RESERVAS GUARDADAS (DISPOSITIVO) -->
+      <section id="panel-reservas" class="panel">
+        <div class="panel-head">
+          <h2 class="panel-title">Reservas guardadas</h2>
+          <button type="button" class="ghost mini" onclick="cerrarPaneles()">Cerrar</button>
+        </div>
+        <div class="filter-row">
+          <button type="button" class="mini primary" onclick="exportarJSON()">Exportar JSON</button>
+          <button type="button" class="mini danger" onclick="borrarReservas()">Limpiar historial</button>
+        </div>
+        <pre id="json-out" class="json-out"></pre>
+        <div id="lista-reservas"></div>
+      </section>
+
+      <div class="admin-foot">
+        <button type="button" class="admin-link" onclick="abrirReservasConClave()">Ver reservas guardadas</button>
+      </div>
     </div>
   </div>
 
   <script>
     const CALENDAR_WEBHOOK = "";
+    const CLAVE_PANEL = "identiva2026";
 
     const SERVICIOS = [
       { nombre: "Facial básica", min: 60, sesiones: "1 a 3 sesiones (mantenimiento)", frecuencia: "Cada 3–4 semanas", beneficios: "Limpieza suave, hidratación superficial y descanso para pieles sensibles o primerizas." },
@@ -244,7 +443,7 @@
       { nombre: "Peeling químico", min: 45, sesiones: "3 a 5 sesiones", frecuencia: "Cada 3–4 semanas", beneficios: "Renovación celular, atenúa manchas superficiales, tono irregular y líneas finas." },
       { nombre: "Pasta ácida", min: 45, sesiones: "2 a 4 sesiones", frecuencia: "Cada 3–4 semanas", beneficios: "Suaviza rugosidad localizada y aporta renovación controlada en zonas específicas." },
       { nombre: "Mesoterapia facial", min: 45, sesiones: "4 a 6 sesiones", frecuencia: "Cada 2–3 semanas", beneficios: "Hidratación profunda, revitalización y soporte de barrera (ideal antes de despigmentar)." },
-      { nombre: "Plasma rico en plaquetas", min: 60, sesiones: "3 a 4 sesiones (según valoración)", frecuencia: "Cada 4–6 semanas", beneficios: "Bioestimulación regenerativa, mejora de luminosidad, textura y firmeza cutánea. Requiere validación médica previa." },
+      { nombre: "Plasma rico en plaquetas", min: 60, sesiones: "3 a 4 sesiones (según valoración)", frecuencia: "Cada 4–6 semanas", beneficios: "Bioestimulación regenerativa, mejora de luminosidad, textura y firmeza. Requiere validación médica previa." },
       { nombre: "Masajes reductores", min: 60, sesiones: "6 a 12 sesiones", frecuencia: "2–3 veces por semana", beneficios: "Apoyo en moldeamiento localizado, activación circulatoria, drenaje y mejora de la textura cutánea." },
       { nombre: "Masajes relajantes", min: 60, sesiones: "1 a 4 sesiones (o continuo)", frecuencia: "Cada 1–2 semanas o mensual", beneficios: "Reduce tensión muscular, estrés acumulado y mejora la sensación de bienestar." },
       { nombre: "Cejas con y sin pigmentación", min: 45, sesiones: "1 sesión (retoque según diseño)", frecuencia: "Cada 3–5 semanas", beneficios: "Definición, marco facial armónico y mayor densidad visual." },
@@ -255,105 +454,93 @@
     ];
 
     const CON_ENCUESTA = new Set([
-      "Facial básica",
-      "Higiene facial profunda",
-      "Micropunción con Dermapen",
-      "Porcelanización facial",
-      "Peeling químico",
-      "Pasta ácida",
-      "Mesoterapia facial",
-      "Plasma rico en plaquetas",
-      "Masajes reductores"
+      "Facial básica", "Higiene facial profunda", "Micropunción con Dermapen",
+      "Porcelanización facial", "Peeling químico", "Pasta ácida",
+      "Mesoterapia facial", "Plasma rico en plaquetas", "Masajes reductores"
     ]);
 
     const SLOTS = ["09:00", "10:30", "12:00", "14:00", "15:30", "17:00"];
     let horaElegida = "";
     let ultimaFicha = null;
+    let filtroActual = "todos";
 
     const sel = document.getElementById("servicio-agenda");
-    const contSrv = document.getElementById("lista-servicios");
-    const gridSrv = document.getElementById("grid-todos-servicios");
-
     SERVICIOS.forEach(s => {
       const opt = document.createElement("option");
       opt.value = s.nombre;
       opt.textContent = `${s.nombre} (${s.min} min)`;
       sel.appendChild(opt);
-
-      const card = document.createElement("div");
-      card.className = "srv-card";
-      card.innerHTML = `
-        <strong>${s.nombre}</strong> (${s.min} min)<br>
-        <span><strong>Sesiones:</strong> ${s.sesiones} · <strong>Frecuencia:</strong> ${s.frecuencia}</span><br>
-        <span><strong>Beneficios:</strong> ${s.beneficios}</span>
-      `;
-      contSrv.appendChild(card);
-
-      const requiereEncuesta = CON_ENCUESTA.has(s.nombre);
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "srv-btn";
-      btn.innerHTML = `
-        <span>${s.nombre}</span>
-        <span class="srv-badge">${s.min} min · ${requiereEncuesta ? "Con encuesta" : "Agenda directa"}</span>
-      `;
-      btn.onclick = () => {
-        if (s.nombre === "Masajes reductores") {
-          abrir("encuesta");
-          document.getElementById("objetivo").value = "Masajes reductores";
-          alCambiarObjetivo();
-          return;
-        }
-        if (requiereEncuesta) {
-          abrir("encuesta");
-          return;
-        }
-        irDirecto(s.nombre);
-      };
-      gridSrv.appendChild(btn);
     });
 
-    function esReductores(obj) {
-      return obj === "Masajes reductores" || obj === "Moldear cuerpo";
+    function filtrarServicios(tipo) {
+      filtroActual = tipo;
+      ["todos", "encuesta", "directa"].forEach(t => {
+        document.getElementById("flt-" + t).classList.toggle("active", t === tipo);
+      });
+      const cont = document.getElementById("lista-servicios");
+      cont.innerHTML = "";
+
+      SERVICIOS.filter(s => {
+        const req = CON_ENCUESTA.has(s.nombre);
+        if (tipo === "encuesta") return req;
+        if (tipo === "directa") return !req;
+        return true;
+      }).forEach(s => {
+        const req = CON_ENCUESTA.has(s.nombre);
+        const card = document.createElement("div");
+        card.className = "srv-card";
+        card.innerHTML = `
+          <div class="srv-top">
+            <strong>${s.nombre}</strong>
+            <span class="srv-badge ${req ? "" : "directa"}">${s.min} min · ${req ? "Con encuesta" : "Directa"}</span>
+          </div>
+          <div style="margin-top:6px"><strong>Sesiones:</strong> ${s.sesiones} · <strong>Frecuencia:</strong> ${s.frecuencia}</div>
+          <div style="color:var(--muted);margin-top:4px">${s.beneficios}</div>
+          <div class="srv-footer">
+            <span style="font-size:11px;color:var(--muted)">${req ? "Evaluación previa" : "Sin encuesta"}</span>
+            <button type="button" class="mini ${req ? "" : "primary"}" onclick="${req ? `abrirEncuestaServicio('${s.nombre.replace(/'/g, "\\'")}')` : `irDirecto('${s.nombre.replace(/'/g, "\\'")}')`}">
+              ${req ? "Evaluar" : "Agendar"}
+            </button>
+          </div>
+        `;
+        cont.appendChild(card);
+      });
     }
 
-    function alCambiarObjetivo() {
-      const obj = document.getElementById("objetivo").value;
-      const resto = document.getElementById("resto-encuesta");
-      document.getElementById("diag").style.display = "none";
-
-      if (!obj) {
-        resto.style.display = "none";
-        return;
+    function abrirEncuestaServicio(nombre) {
+      abrir("encuesta");
+      if (nombre === "Masajes reductores") {
+        document.getElementById("objetivo").value = "Masajes reductores";
+        alCambiarObjetivo();
       }
-
-      resto.style.display = "block";
-      const reductores = esReductores(obj);
-
-      document.getElementById("campos-perfil-facial").style.display = reductores ? "none" : "block";
-      document.getElementById("ficha-facial").style.display = reductores ? "none" : "block";
-      document.getElementById("ficha-reductores").style.display = reductores ? "block" : "none";
-
-      document.getElementById("tipo-piel").required = !reductores;
-      document.getElementById("red-peso").required = reductores;
-      document.getElementById("red-area").required = reductores;
-      document.getElementById("red-enfermedad").required = reductores;
-
-      document.getElementById("lbl-foto").firstChild.textContent = reductores
-        ? "Foto del área que deseas mejorar "
-        : "Foto de la zona ";
     }
 
     function abrir(panel) {
-      ["encuesta", "agenda", "servicios"].forEach(p => {
+      ["encuesta", "agenda", "servicios", "reservas"].forEach(p => {
         document.getElementById("panel-" + p).style.display = p === panel ? "block" : "none";
-        const b = document.getElementById("btn-" + p);
-        if (b) b.classList.toggle("active", p === panel);
+        const btn = document.getElementById("btn-" + p);
+        if (btn) btn.classList.toggle("active", p === panel);
       });
-      if (panel === "agenda") {
-        renderInfoAgenda();
-        renderHorarios();
+      if (panel === "servicios") filtrarServicios(filtroActual);
+      if (panel === "agenda") { renderInfoAgenda(); renderHorarios(); }
+      if (panel === "reservas") renderReservas();
+    }
+
+    function cerrarPaneles() {
+      ["encuesta", "agenda", "servicios", "reservas"].forEach(p => {
+        document.getElementById("panel-" + p).style.display = "none";
+        const btn = document.getElementById("btn-" + p);
+        if (btn) btn.classList.remove("active");
+      });
+    }
+
+    function abrirReservasConClave() {
+      const clave = prompt("Ingresa la clave de administración:");
+      if (clave !== CLAVE_PANEL) {
+        alert("Clave incorrecta.");
+        return;
       }
+      abrir("reservas");
     }
 
     function irDirecto(nombreServicio) {
@@ -361,11 +548,78 @@
       abrir("agenda");
     }
 
+    function esReductores(obj) {
+      return obj === "Masajes reductores" || obj === "Moldear cuerpo";
+    }
+
+    function validarPaso1() {
+      const edad = Number(document.getElementById("edad").value);
+      const obj = document.getElementById("objetivo").value;
+      const ok = edad >= 12 && edad <= 100 && Boolean(obj);
+      document.getElementById("btn-next-1").disabled = !ok;
+      document.getElementById("msg-paso1").textContent = "";
+      return ok;
+    }
+
+    function validarPaso2() {
+      const obj = document.getElementById("objetivo").value;
+      const msg = document.getElementById("msg-paso2");
+      msg.textContent = "";
+
+      if (esReductores(obj)) {
+        const peso = Number(document.getElementById("red-peso").value);
+        const area = document.getElementById("red-area").value.trim();
+        const enf = document.getElementById("red-enfermedad").value;
+        if (!(peso >= 35 && peso <= 250) || !area || !enf) {
+          msg.textContent = "Completa peso (kg), área a moldear y condición de salud.";
+          return false;
+        }
+        return true;
+      }
+
+      const tipoPiel = document.getElementById("tipo-piel").value;
+      if (!tipoPiel) {
+        msg.textContent = "Selecciona cómo sientes tu piel habitualmente.";
+        return false;
+      }
+      return true;
+    }
+
+    function alCambiarObjetivo() {
+      const obj = document.getElementById("objetivo").value;
+      document.getElementById("diag").style.display = "none";
+      validarPaso1();
+      if (!obj) return;
+
+      const reductores = esReductores(obj);
+      document.getElementById("campos-perfil-facial").style.display = reductores ? "none" : "block";
+      document.getElementById("ficha-facial").style.display = reductores ? "none" : "block";
+      document.getElementById("ficha-reductores").style.display = reductores ? "block" : "none";
+
+      document.getElementById("lbl-foto").textContent = reductores
+        ? "3. Valoración visual · Foto del área que deseas mejorar"
+        : "3. Valoración visual · Foto de la zona";
+    }
+
+    function irPaso(n) {
+      if (n > 1 && !validarPaso1()) {
+        document.getElementById("msg-paso1").textContent = "Ingresa una edad válida (12–100) y selecciona tu objetivo.";
+        return;
+      }
+      if (n > 2 && !validarPaso2()) return;
+
+      [1, 2, 3].forEach(i => document.getElementById("step-" + i).classList.toggle("active", i === n));
+      const titulos = { 1: "Inicio", 2: "2. Antecedentes y ficha técnica", 3: "Valoración visual" };
+      document.getElementById("step-label").textContent = `Paso ${n} de 3 · ${titulos[n]}`;
+      document.getElementById("step-pct").textContent = `${Math.round((n / 3) * 100)}%`;
+      document.getElementById("progress-fill").style.width = `${Math.round((n / 3) * 100)}%`;
+    }
+
     function renderInfoAgenda() {
       const s = SERVICIOS.find(x => x.nombre === sel.value) || SERVICIOS[0];
       document.getElementById("info-agenda").innerHTML = `
         <strong>Plan orientativo:</strong> ${s.sesiones} · <strong>Frecuencia:</strong> ${s.frecuencia}<br>
-        <strong>Beneficios:</strong> ${s.beneficios}
+        <span style="color:var(--muted)">${s.beneficios}</span>
       `;
       renderHorarios();
     }
@@ -380,6 +634,10 @@
 
     function analizarEncuesta(e) {
       e.preventDefault();
+      document.getElementById("msg-paso3").textContent = "";
+      if (!validarPaso1()) { irPaso(1); return; }
+      if (!validarPaso2()) { irPaso(2); return; }
+
       const edad = document.getElementById("edad").value;
       const obj = document.getElementById("objetivo").value;
       const tieneFoto = Boolean(document.getElementById("foto").files?.[0]);
@@ -393,15 +651,14 @@
         const sens = document.getElementById("red-sensibilidad").value;
 
         const medidas = {
-          cintura: document.getElementById("red-cintura")?.value || "",
-          abdomenAlto: document.getElementById("red-abdomen-alto")?.value || "",
-          abdomenBajo: document.getElementById("red-abdomen-bajo")?.value || "",
-          cadera: document.getElementById("red-cadera")?.value || "",
-          musloDer: document.getElementById("red-muslo-der")?.value || "",
-          musloIzq: document.getElementById("red-muslo-izq")?.value || "",
-          otras: document.getElementById("red-otras-medidas")?.value.trim() || ""
+          cintura: document.getElementById("red-cintura").value,
+          abdomenAlto: document.getElementById("red-abdomen-alto").value,
+          abdomenBajo: document.getElementById("red-abdomen-bajo").value,
+          cadera: document.getElementById("red-cadera").value,
+          musloDer: document.getElementById("red-muslo-der").value,
+          musloIzq: document.getElementById("red-muslo-izq").value,
+          otras: document.getElementById("red-otras-medidas").value.trim()
         };
-
         const resumenMedidas = [
           medidas.cintura && `Cintura ${medidas.cintura} cm`,
           medidas.abdomenAlto && `Abd. alto ${medidas.abdomenAlto} cm`,
@@ -416,48 +673,32 @@
         ultimaFicha = { tipo: "reductores", edad, peso, medidas, area, enfermedad, detalleSalud, sens, tieneFoto, recomendacion: srv.nombre };
         sel.value = srv.nombre;
 
-        const alerta = (enfermedad !== "Ninguna" || Boolean(detalleSalud))
-          ? `<div class="alerta"><strong>Validación en cabina:</strong> Por tu antecedente (${enfermedad}${detalleSalud ? " — " + detalleSalud : ""}), se revisará contraindicación o drenaje suave antes de aplicar presión.</div>`
-          : "";
+        const alerta = (enfermedad !== "Ninguna" || detalleSalud)
+          ? `<div class="alerta"><strong>Validación en cabina:</strong> ${enfermedad}${detalleSalud ? " — " + detalleSalud : ""}.</div>` : "";
 
         diag.style.display = "block";
         diag.innerHTML = `
           <strong>Servicio sugerido:</strong> ${srv.nombre} (${srv.min} min)
-          <div class="protocolo-box">
-            <strong>Sesiones:</strong> ${srv.sesiones} · <strong>Frecuencia:</strong> ${srv.frecuencia}<br>
-            <strong>Beneficios:</strong> ${srv.beneficios}
-          </div>
+          <div class="protocolo-box"><strong>Sesiones:</strong> ${srv.sesiones} · <strong>Frecuencia:</strong> ${srv.frecuencia}<br>${srv.beneficios}</div>
           ${alerta}
-          <div class="ficha-resumen">
-            <strong>Ficha reductores:</strong> Edad ${edad} · Peso ${peso} kg · Área: ${area} · Sensibilidad: ${sens} · Foto: ${tieneFoto ? "Adjunta" : "No adjunta"}<br>
-            <strong>Medidas:</strong> ${resumenMedidas}
-          </div>
-          <button type="button" class="primary" style="margin-top:12px" onclick="abrir('agenda')">Agendar Masajes reductores</button>
+          <div class="ficha-resumen">Edad ${edad} · Peso ${peso} kg · Área: ${area} · Sensibilidad: ${sens} · Foto: ${tieneFoto ? "Sí" : "No"}<br><strong>Medidas:</strong> ${resumenMedidas}</div>
+          <button type="button" class="primary" style="width:100%;margin-top:12px" onclick="abrir('agenda')">Agendar Masajes reductores</button>
         `;
         return;
       }
 
       const tipoPiel = document.getElementById("tipo-piel").value;
       const sens = document.getElementById("sensibilidad").value;
-      const previos = document.getElementById("tratamientos-previos").value;
-      const detallePrevios = document.getElementById("detalle-previos").value.trim();
       const rec = document.getElementById("reciente").value;
       const condicion = document.getElementById("condicion-piel").value;
-      const detalleCondicion = document.getElementById("detalle-condicion").value.trim();
       const derm = document.getElementById("dermatologo").value;
       const sol = document.getElementById("sol").value;
 
       let srvNombre = "Facial básica";
-      let motivo = "";
       const precaucion = sens.startsWith("Alta") || rec === "Sí" || condicion.startsWith("Sí") || derm === "Sí";
-
-      if (obj === "manchas_deshidratacion") {
-        srvNombre = "Mesoterapia facial";
-        motivo = "Con manchas y deshidratación conviene priorizar hidratación y soporte de barrera primero; luego valorar Peeling químico o Pasta ácida.";
-      } else if (precaucion) {
-        srvNombre = "Facial básica";
-        motivo = "Se recomienda iniciar con una opción suave por sensibilidad alta, antecedente reciente, condición de piel o seguimiento dermatológico.";
-      } else {
+      if (obj === "manchas_deshidratacion") srvNombre = "Mesoterapia facial";
+      else if (precaucion) srvNombre = "Facial básica";
+      else {
         const mapa = {
           "Poros tapados / puntos negros": "Higiene facial profunda",
           "Manchas / renovación": "Peeling químico",
@@ -467,30 +708,18 @@
           "Rugosidad localizada": "Pasta ácida"
         };
         srvNombre = mapa[obj] || "Facial básica";
-        motivo = `Alineado con tu objetivo, piel ${tipoPiel.toLowerCase()} y sensibilidad ${sens.toLowerCase()}.`;
       }
 
       const srv = SERVICIOS.find(x => x.nombre === srvNombre) || SERVICIOS[0];
-      ultimaFicha = { tipo: "facial", edad, tipoPiel, objetivo: obj, sensibilidad: sens, previos, detallePrevios, rec, condicion, detalleCondicion, derm, sol, tieneFoto, recomendacion: srv.nombre };
+      ultimaFicha = { tipo: "facial", edad, tipoPiel, objetivo: obj, sensibilidad: sens, rec, condicion, derm, sol, tieneFoto, recomendacion: srv.nombre };
       sel.value = srv.nombre;
-
-      const alerta = (derm === "Sí" || condicion.startsWith("Sí") || sol.startsWith("Sí"))
-        ? `<div class="alerta"><strong>Nota de ficha técnica:</strong> Confirma en cabina compatibilidad con tu condición actual, indicación dermatológica o fotoprotección.</div>`
-        : "";
 
       diag.style.display = "block";
       diag.innerHTML = `
         <strong>Recomendación:</strong> ${srv.nombre} (${srv.min} min)
-        <p style="margin:8px 0">${motivo}${tieneFoto ? " (Foto adjunta pendiente de revisión en cabina.)" : ""}</p>
-        <div class="protocolo-box">
-          <strong>Sesiones:</strong> ${srv.sesiones} · <strong>Frecuencia:</strong> ${srv.frecuencia}<br>
-          <strong>Beneficios:</strong> ${srv.beneficios}
-        </div>
-        ${alerta}
-        <div class="ficha-resumen">
-          <strong>Ficha facial:</strong> Edad ${edad} · Piel: ${tipoPiel} · Sensibilidad: ${sens} · Dermatólogo: ${derm} · Sol: ${sol}
-        </div>
-        <button type="button" class="primary" style="margin-top:12px" onclick="abrir('agenda')">Agendar este servicio</button>
+        <div class="protocolo-box"><strong>Sesiones:</strong> ${srv.sesiones} · <strong>Frecuencia:</strong> ${srv.frecuencia}<br>${srv.beneficios}</div>
+        <div class="ficha-resumen">Edad ${edad} · Piel: ${tipoPiel} · Sensibilidad: ${sens} · Dermatólogo: ${derm} · Sol: ${sol}</div>
+        <button type="button" class="primary" style="width:100%;margin-top:12px" onclick="abrir('agenda')">Agendar este servicio</button>
       `;
     }
 
@@ -502,7 +731,7 @@
       const cont = document.getElementById("horarios");
       cont.innerHTML = "";
       horaElegida = "";
-      if (!dia) { cont.innerHTML = "<small>Selecciona un día.</small>"; return; }
+      if (!dia) { cont.innerHTML = "<small style='color:var(--muted)'>Selecciona un día.</small>"; return; }
 
       SLOTS.forEach(h => {
         const [hh, mm] = h.split(":").map(Number);
@@ -526,31 +755,68 @@
       const dia = document.getElementById("dia").value;
       const nom = document.getElementById("nombre").value.trim();
       const srv = SERVICIOS.find(s => s.nombre === sel.value) || SERVICIOS[0];
+      const msg = document.getElementById("msg-agenda");
       if (!dia || !horaElegida || !nom) {
-        document.getElementById("msg-agenda").textContent = "Completa día, horario y nombre.";
+        msg.className = "msg error";
+        msg.textContent = "Completa día, horario y nombre.";
         return;
       }
       const [hh, mm] = horaElegida.split(":").map(Number);
       const startMin = hh * 60 + mm;
       const endMin = startMin + srv.min;
-      const cita = { nombre: nom, servicio: srv.nombre, dia, hora: horaElegida, startMin, endMin, ficha: ultimaFicha };
+      const cita = { nombre: nom, servicio: srv.nombre, dia, hora: horaElegida, startMin, endMin, ficha: ultimaFicha, creada: new Date().toISOString() };
 
       const citas = JSON.parse(localStorage.getItem("identiva_citas") || "[]");
       citas.push(cita);
       localStorage.setItem("identiva_citas", JSON.stringify(citas));
 
       if (CALENDAR_WEBHOOK) {
-        try {
-          await fetch(CALENDAR_WEBHOOK, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(cita)
-          });
-        } catch {}
+        try { await fetch(CALENDAR_WEBHOOK, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(cita) }); } catch {}
       }
-
-      document.getElementById("msg-agenda").textContent = `Reserva registrada: ${srv.nombre} (${srv.min} min) el ${dia} a las ${horaElegida}.`;
+      msg.className = "msg";
+      msg.textContent = `Reserva registrada: ${srv.nombre} (${srv.min} min) el ${dia} a las ${horaElegida}.`;
       renderHorarios();
+    }
+
+    function renderReservas() {
+      const citas = JSON.parse(localStorage.getItem("identiva_citas") || "[]");
+      const cont = document.getElementById("lista-reservas");
+      document.getElementById("json-out").style.display = "none";
+      if (!citas.length) {
+        cont.innerHTML = "<p style='color:var(--muted);font-size:13px'>No hay reservas guardadas en este dispositivo.</p>";
+        return;
+      }
+      cont.innerHTML = citas.slice().reverse().map(c => {
+        const f = c.ficha;
+        let fichaTxt = "Sin encuesta previa";
+        if (f?.tipo === "reductores") {
+          const m = f.medidas || {};
+          const med = [m.cintura && `Cint ${m.cintura}`, m.abdomenAlto && `AbdA ${m.abdomenAlto}`, m.abdomenBajo && `AbdB ${m.abdomenBajo}`, m.cadera && `Cad ${m.cadera}`, m.musloDer && `MD ${m.musloDer}`, m.musloIzq && `MI ${m.musloIzq}`, m.otras].filter(Boolean).join(", ");
+          fichaTxt = `Ficha corporal · Edad ${f.edad} · ${f.peso} kg · Área: ${f.area} · Salud: ${f.enfermedad}${med ? " · Medidas: " + med : ""}`;
+        } else if (f?.tipo === "facial") {
+          fichaTxt = `Ficha facial · Edad ${f.edad} · Piel: ${f.tipoPiel} · Sens: ${f.sensibilidad}`;
+        }
+        return `
+          <div class="cita-card">
+            <strong>${c.nombre}</strong> — ${c.servicio}<br>
+            <span style="color:var(--muted)">${c.dia} · ${c.hora}</span><br>
+            <div style="margin-top:6px;font-size:12px">${fichaTxt}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function exportarJSON() {
+      const raw = localStorage.getItem("identiva_citas") || "[]";
+      const out = document.getElementById("json-out");
+      out.textContent = JSON.stringify(JSON.parse(raw), null, 2);
+      out.style.display = "block";
+    }
+
+    function borrarReservas() {
+      if (!confirm("¿Borrar todas las reservas guardadas en este navegador?")) return;
+      localStorage.removeItem("identiva_citas");
+      renderReservas();
     }
   </script>
 </body>
