@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Identiva — Auténticamente tú</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 0; background: #faf8f5; color: #222; }
+    .box { max-width: 560px; margin: 40px auto; padding: 26px; background: #fff; border: 1px solid #e6e0d6; border-radius: 16px; text-align: center; }
+    .brand { font-size: 28px; letter-spacing: .16em; margin: 0; color: #223329; }
+    .tag { font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: #5b6b61; margin: 6px 0 18px; }
+    .btns { display: flex; flex-direction: column; gap: 10px; max-width: 320px; margin: 18px auto 0; }
+    button { padding: 12px 16px; border-radius: 10px; border: 1px solid #2f4538; background: #fff; color: #2f4538; font-weight: 600; cursor: pointer; font-size: 14px; }
+    button.active, button.primary { background: #2f4538; color: #fff; }
+    button:disabled { opacity: .45; cursor: not-allowed; }
+    .panel { text-align: left; margin-top: 22px; padding-top: 18px; border-top: 1px solid #eee; display: none; }
+    label { display: block; margin-top: 12px; font-size: 14px; font-weight: 600; }
+    select, input { width: 100%; padding: 10px; margin-top: 6px; border: 1px solid #ccc; border-radius: 8px; box-sizing: border-box; }
+    .preview { margin-top: 10px; max-height: 180px; border-radius: 10px; display: none; object-fit: cover; width: 100%; }
+    .diag { margin-top: 14px; padding: 14px; border-radius: 10px; background: #f3f6f4; display: none; }
+    .horarios { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+    .msg { margin-top: 12px; font-size: 14px; color: #2f4538; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h1 class="brand">IDENTIVA</h1>
+    <div class="tag">Auténticamente tú</div>
+    <h2 style="margin:0 0 12px;font-size:20px;font-weight:600">Bienvenida a Identiva</h2>
+
+    <div class="btns">
+      <button id="btn-agenda" onclick="abrir('agenda')" disabled>Agendar cita</button>
+      <button id="btn-encuesta" onclick="abrir('encuesta')">Realizar encuesta</button>
+      <button id="btn-servicios" onclick="abrir('servicios')">Servicios disponibles</button>
+    </div>
+
+    <div id="panel-encuesta" class="panel">
+      <form onsubmit="analizar(event)">
+        <label>¿Qué buscas mejorar hoy?
+          <select id="objetivo" required>
+            <option value="">Selecciona...</option>
+            <option value="manchas_deshidratacion">Manchas + deshidratación</option>
+            <option>Limpieza suave / primera vez</option>
+            <option>Poros tapados / puntos negros</option>
+            <option>Manchas / renovación</option>
+            <option>Brillo para evento</option>
+            <option>Textura / cicatrices leves</option>
+            <option>Hidratación profunda</option>
+            <option>Rugosidad localizada</option>
+            <option>Cejas</option>
+            <option>Pestañas</option>
+            <option>Moldear cuerpo</option>
+            <option>Relajar / estrés</option>
+          </select>
+        </label>
+        <label>Sensibilidad de tu piel
+          <select id="sensibilidad">
+            <option>Baja</option>
+            <option>Media</option>
+            <option>Alta (se irrita fácil)</option>
+          </select>
+        </label>
+        <label>¿Procedimientos recientes (últimas 2 semanas)?
+          <select id="reciente">
+            <option>No</option>
+            <option>Sí</option>
+          </select>
+        </label>
+        <label>Foto de la zona
+          <input id="foto" type="file" accept="image/*" capture="environment" onchange="verFoto(this)" />
+        </label>
+        <img id="preview" class="preview" alt="Vista previa" />
+        <button class="primary" type="submit" style="width:100%;margin-top:14px">Analizar</button>
+      </form>
+      <div id="diag" class="diag"></div>
+    </div>
+
+    <div id="panel-agenda" class="panel">
+      <label>Servicio
+        <select id="servicio-agenda" onchange="renderHorarios()"></select>
+      </label>
+      <label>Día
+        <input id="dia" type="date" onchange="renderHorarios()" />
+      </label>
+      <div id="horarios" class="horarios"></div>
+      <label>Tu nombre <input id="nombre" placeholder="Nombre completo" /></label>
+      <button class="primary" style="width:100%;margin-top:14px" onclick="guardarCita()">Confirmar reserva</button>
+      <div id="msg-agenda" class="msg"></div>
+    </div>
+
+    <div id="panel-servicios" class="panel">
+      <ul id="lista-servicios" style="margin:0;padding-left:18px;line-height:1.9"></ul>
+    </div>
+  </div>
+
+  <script>
+    const CALENDAR_WEBHOOK = ""; // Pega aquí tu URL de Google Apps Script cuando quieras conectarlo
+
+    const SERVICIOS = [
+      { nombre: "Facial básica", min: 60 },
+      { nombre: "Higiene facial profunda", min: 90 },
+      { nombre: "Micropunción con Dermapen", min: 60 },
+      { nombre: "Porcelanización facial", min: 60 },
+      { nombre: "Peeling químico", min: 45 },
+      { nombre: "Pasta ácida", min: 45 },
+      { nombre: "Cejas con y sin pigmentación", min: 45 },
+      { nombre: "Pestañas punto", min: 60 },
+      { nombre: "Mesoterapia facial", min: 45 },
+      { nombre: "Masajes reductores", min: 60 },
+      { nombre: "Masajes relajantes", min: 60 }
+    ];
+    const SLOTS = ["09:00", "10:30", "12:00", "14:00", "15:30", "17:00"];
+    let horaElegida = "";
+
+    const sel = document.getElementById("servicio-agenda");
+    const ul = document.getElementById("lista-servicios");
+    SERVICIOS.forEach(s => {
+      const opt = document.createElement("option");
+      opt.value = s.nombre;
+      opt.textContent = `${s.nombre} (${s.min} min)`;
+      sel.appendChild(opt);
+      const li = document.createElement("li");
+      li.textContent = s.nombre;
+      ul.appendChild(li);
+    });
+
+    function abrir(panel) {
+      if (panel === "agenda" && document.getElementById("btn-agenda").disabled) return;
+      ["encuesta", "agenda", "servicios"].forEach(p => {
+        document.getElementById("panel-" + p).style.display = p === panel ? "block" : "none";
+        const b = document.getElementById("btn-" + p);
+        if (b) b.classList.toggle("active", p === panel);
+      });
+      if (panel === "agenda") renderHorarios();
+    }
+
+    function verFoto(input) {
+      const file = input.files?.[0];
+      const img = document.getElementById("preview");
+      if (!file) { img.style.display = "none"; return; }
+      img.src = URL.createObjectURL(file);
+      img.style.display = "block";
+    }
+
+    function analizar(e) {
+      e.preventDefault();
+      const obj = document.getElementById("objetivo").value;
+      const sens = document.getElementById("sensibilidad").value;
+      const rec = document.getElementById("reciente").value;
+      const tieneFoto = Boolean(document.getElementById("foto").files?.[0]);
+
+      let srv = "Facial básica";
+      let motivo = "";
+
+      if (obj === "manchas_deshidratacion") {
+        srv = "Mesoterapia facial";
+        motivo = "Con manchas y deshidratación conviene priorizar hidratación y soporte de barrera primero; luego, según tolerancia y valoración, valorar Peeling químico o Pasta ácida.";
+      } else if (sens.startsWith("Alta") || rec === "Sí") {
+        srv = obj === "Relajar / estrés" ? "Masajes relajantes" : "Facial básica";
+        motivo = "Se prioriza una opción suave por sensibilidad alta o antecedente reciente.";
+      } else {
+        const mapa = {
+          "Poros tapados / puntos negros": "Higiene facial profunda",
+          "Manchas / renovación": "Peeling químico",
+          "Brillo para evento": "Porcelanización facial",
+          "Textura / cicatrices leves": "Micropunción con Dermapen",
+          "Hidratación profunda": "Mesoterapia facial",
+          "Rugosidad localizada": "Pasta ácida",
+          "Cejas": "Cejas con y sin pigmentación",
+          "Pestañas": "Pestañas punto",
+          "Moldear cuerpo": "Masajes reductores",
+          "Relajar / estrés": "Masajes relajantes"
+        };
+        srv = mapa[obj] || "Facial básica";
+        motivo = `Alineado con tu objetivo (${obj}) y sensibilidad (${sens}).`;
+      }
+
+      sel.value = srv;
+      document.getElementById("btn-agenda").disabled = false;
+      const diag = document.getElementById("diag");
+      diag.style.display = "block";
+      diag.innerHTML = `
+        <strong>Recomendación:</strong> ${srv}
+        <p style="margin:8px 0">${motivo}${tieneFoto ? " (Foto adjunta pendiente de revisión en cabina.)" : ""}</p>
+        <button type="button" class="primary" onclick="abrir('agenda')">Agendar este servicio</button>
+      `;
+    }
+
+    function renderHorarios() {
+      const dia = document.getElementById("dia").value;
+      const srvName = sel.value;
+      const dur = (SERVICIOS.find(s => s.nombre === srvName) || { min: 60 }).min;
+      const citas = JSON.parse(localStorage.getItem("identiva_citas") || "[]").filter(c => c.dia === dia);
+      const cont = document.getElementById("horarios");
+      cont.innerHTML = "";
+      horaElegida = "";
+      if (!dia) { cont.innerHTML = "<small>Selecciona un día.</small>"; return; }
+
+      SLOTS.forEach(h => {
+        const [hh, mm] = h.split(":").map(Number);
+        const start = hh * 60 + mm;
+        const end = start + dur;
+        const ocupado = citas.some(c => start < c.endMin && end > c.startMin);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = ocupado ? `${h} (Ocupado)` : h;
+        btn.disabled = ocupado;
+        btn.onclick = () => {
+          cont.querySelectorAll("button").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          horaElegida = h;
+        };
+        cont.appendChild(btn);
+      });
+    }
+
+    async function guardarCita() {
+      const dia = document.getElementById("dia").value;
+      const nom = document.getElementById("nombre").value.trim();
+      const srv = SERVICIOS.find(s => s.nombre === sel.value) || SERVICIOS[0];
+      if (!dia || !horaElegida || !nom) {
+        document.getElementById("msg-agenda").textContent = "Completa día, horario y nombre.";
+        return;
+      }
+      const [hh, mm] = horaElegida.split(":").map(Number);
+      const startMin = hh * 60 + mm;
+      const endMin = startMin + srv.min;
+      const cita = { nombre: nom, servicio: srv.nombre, dia, hora: horaElegida, startMin, endMin };
+
+      const citas = JSON.parse(localStorage.getItem("identiva_citas") || "[]");
+      citas.push(cita);
+      localStorage.setItem("identiva_citas", JSON.stringify(citas));
+
+      if (CALENDAR_WEBHOOK) {
+        try {
+          await fetch(CALENDAR_WEBHOOK, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(cita)
+          });
+        } catch {}
+      }
+
+      document.getElementById("msg-agenda").textContent = `Reserva registrada: ${srv.nombre} (${srv.min} min) el ${dia} a las ${horaElegida}.`;
+      renderHorarios();
+    }
+  </script>
+</body>
+</html>
