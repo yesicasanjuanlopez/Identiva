@@ -141,6 +141,17 @@
       color: var(--warn-ink);
       font-size: 13px;
     }
+    .politica-lista {
+      margin: 6px 0 0;
+      padding-left: 18px;
+      list-style-type: disc;
+    }
+    .politica-lista li {
+      margin-bottom: 5px;
+    }
+    .politica-lista li:last-child {
+      margin-bottom: 0;
+    }
 
     .filter-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
     .srv-card, .cita-card {
@@ -481,9 +492,6 @@
     const RECARGO_DOMICILIO = 20000;
     const ANTICIPO_PCT = 0.30;
 
-    const POLITICA_ANTICIPO_BASE =
-      "Para confirmar tu cita y reservar tu espacio, te solicitamos el abono del 30% del valor de la sesión una vez agendada. Atendemos en cabina en Caribe Verde, Conjunto Bonavento, o a domicilio ($20.000 COP en Barranquilla; fuera de la ciudad sujeto a la dirección elegida). Este anticipo no es reembolsable, ya que el horario se habilita exclusivamente para ti. Una vez registrada tu solicitud, te llegará un mensaje a WhatsApp con la confirmación de tu cita y los medios de pago; por ese mismo canal podrás resolver cualquier duda o consulta que tengas.";
-
     const SERVICIOS = [
       { nombre: "Facial básica", min: 60, sesiones: "1 a 3 sesiones (mantenimiento)", frecuencia: "Cada 3–4 semanas", beneficios: "Limpieza suave, hidratación superficial y descanso para pieles sensibles o primerizas." },
       { nombre: "Higiene facial profunda", min: 90, sesiones: "3 a 6 sesiones", frecuencia: "Cada 4–6 semanas", beneficios: "Extracción controlada, desobstrucción de poros, reducción de puntos negros y mejor textura." },
@@ -593,26 +601,39 @@
       return ciudad === "Barranquilla";
     }
 
-    function obtenerTextoPoliticaReserva() {
+    function obtenerPuntosPoliticaReserva() {
       const esDom = modalidadAtencion === "domicilio";
       const dirInput = (document.getElementById("direccion-domicilio")?.value || "").trim();
-      if (!esDom) return POLITICA_ANTICIPO_BASE;
+      const puntos = [
+        "Para confirmar tu cita y reservar tu espacio, te solicitamos el abono del 30% del valor de la sesión una vez agendada."
+      ];
 
-      const enBquilla = esDomicilioBarranquilla();
-      const tarifaTxt = enBquilla
-        ? "con un valor de $20.000 COP por ser en Barranquilla"
-        : "sujeto a confirmación y valor según la dirección elegida fuera de Barranquilla";
+      if (esDom) {
+        const enBquilla = esDomicilioBarranquilla();
+        const lugarDom = dirInput ? `en ${dirInput}` : "(indica tu dirección completa)";
+        const tarifaTxt = enBquilla
+          ? "valor de $20.000 COP por ser en Barranquilla"
+          : "sujeto a confirmación y valor según la dirección elegida fuera de Barranquilla";
+        puntos.push(`Atención a domicilio ${lugarDom} — ${tarifaTxt}.`);
+      } else {
+        puntos.push("Atención en cabina en Caribe Verde, Conjunto Bonavento.");
+      }
 
-      const lugarDom = dirInput
-        ? `a domicilio en ${dirInput}`
-        : "a domicilio (indica tu dirección completa)";
+      puntos.push("Este anticipo no es reembolsable, ya que el horario se habilita exclusivamente para ti.");
+      puntos.push("Una vez registrada tu solicitud, te llegará un mensaje a WhatsApp con la confirmación de tu cita y los medios de pago; por ese mismo canal podrás resolver cualquier duda o consulta que tengas.");
 
-      return `Para confirmar tu cita y reservar tu espacio, te solicitamos el abono del 30% del valor de la sesión una vez agendada. Tu atención será ${lugarDom} (${tarifaTxt}). Este anticipo no es reembolsable, ya que el horario se habilita exclusivamente para ti. Una vez registrada tu solicitud, te llegará un mensaje a WhatsApp con la confirmación de tu cita y los medios de pago; por ese mismo canal podrás resolver cualquier duda o consulta que tengas.`;
+      return puntos;
+    }
+
+    function obtenerTextoPoliticaReserva() {
+      return obtenerPuntosPoliticaReserva().join(" ");
     }
 
     function actualizarPoliticaEnVivo() {
-      const slot = document.getElementById("politica-reserva-texto");
-      if (slot) slot.textContent = obtenerTextoPoliticaReserva();
+      const ul = document.getElementById("politica-reserva-lista");
+      if (!ul) return;
+      const puntos = obtenerPuntosPoliticaReserva();
+      ul.innerHTML = puntos.map(p => `<li>${p}</li>`).join("");
     }
 
     function cambiarModalidadAgenda() {
@@ -834,7 +855,8 @@
           <span style="color:var(--muted)">${s.beneficios}</span>
           ${lineaValores}
           <div class="alerta" style="margin-top:8px">
-            <strong>Política de reserva:</strong> <span id="politica-reserva-texto"></span>
+            <strong>Política de reserva:</strong>
+            <ul id="politica-reserva-lista" class="politica-lista"></ul>
           </div>
         `;
         actualizarPoliticaEnVivo();
@@ -868,7 +890,12 @@
 
       const avisoReserva = `
         <div class="alerta">
-          <strong>Al agendar:</strong> ${POLITICA_ANTICIPO_BASE}
+          <strong>Al agendar:</strong>
+          <ul class="politica-lista">
+            <li>Para confirmar tu cita y reservar tu espacio, te solicitamos el abono del 30% del valor de la sesión una vez agendada.</li>
+            <li>Este anticipo no es reembolsable, ya que el horario se habilita exclusivamente para ti.</li>
+            <li>Una vez registrada tu solicitud, te llegará un mensaje a WhatsApp con la confirmación de tu cita y los medios de pago; por ese mismo canal podrás resolver cualquier duda o consulta que tengas.</li>
+          </ul>
         </div>
       `;
 
