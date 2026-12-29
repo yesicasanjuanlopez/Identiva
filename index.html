@@ -1,648 +1,1392 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>IDENTIVA — Auténticamente tú</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <title>Identiva — Auténticamente tú</title>
   <style>
     :root {
       --bg: #f6f3ee;
-      --surface: rgba(255, 255, 255, 0.92);
-      --ink: #241d1a;
-      --muted: #6c5f58;
-      --accent: #8c5a49;
-      --accent-dark: #6d4335;
-      --border: #e3d9cf;
-      --ok: #2e6f4e;
-      --warn: #9a5b13;
+      --card: rgba(255, 255, 255, 0.94);
+      --ink: #1e2923;
+      --muted: #617066;
+      --line: #e6e0d6;
+      --forest: #2b4235;
+      --forest-soft: #eef3f0;
+      --accent: #b89b72;
+      --warn-bg: #fcf5ea;
+      --warn-line: #ebd3ad;
+      --warn-ink: #6b4714;
     }
-
     * { box-sizing: border-box; }
-
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background:
-        linear-gradient(rgba(246, 243, 238, 0.84), rgba(246, 243, 238, 0.90)),
-        url("IMG_9658.jpg") center / cover fixed no-repeat var(--bg);
+        linear-gradient(rgba(246, 243, 238, 0.78), rgba(246, 243, 238, 0.86)),
+        url("./IMG_9658.jpg") center / cover no-repeat fixed;
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
       min-height: 100vh;
     }
-
-    .wrap {
-      max-width: 780px;
-      margin: 0 auto;
-      padding: 28px 16px 64px;
+    .wrap { max-width: 600px; margin: 20px auto 48px; padding: 0 14px; }
+    .box {
+      background: var(--card);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 28px 22px;
+      box-shadow: 0 14px 40px rgba(30, 41, 35, 0.12);
     }
+    .hero { text-align: center; padding-bottom: 18px; border-bottom: 1px solid #f0ece4; }
+    .brand { font-size: 28px; letter-spacing: .22em; margin: 0; font-weight: 500; color: var(--forest); }
+    .tag { font-size: 11px; letter-spacing: .24em; text-transform: uppercase; color: var(--muted); margin-top: 6px; }
+    .hero-sub { margin: 14px 0 0; font-size: 14px; color: var(--muted); line-height: 1.5; }
 
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 22px;
-      margin-bottom: 16px;
-      box-shadow: 0 8px 24px rgba(36, 29, 26, 0.06);
-    }
-
-    h1 { margin: 0 0 6px; font-size: 1.9rem; letter-spacing: 0.04em; }
-    h2 { margin: 0 0 12px; font-size: 1.2rem; }
-    h3 { margin: 0 0 8px; font-size: 1rem; }
-    p { margin: 0 0 10px; line-height: 1.5; }
-    .muted { color: var(--muted); font-size: 0.92rem; }
-
-    .stack { display: flex; flex-direction: column; gap: 10px; }
-    .row { display: flex; gap: 10px; flex-wrap: wrap; }
-    .row > * { flex: 1 1 200px; }
-
+    .nav-stack { display: flex; flex-direction: column; gap: 10px; margin-top: 20px; }
     button {
-      appearance: none;
-      border: 1px solid var(--accent);
-      background: var(--accent);
-      color: #fff;
-      border-radius: 12px;
-      padding: 12px 16px;
-      font-size: 0.98rem;
-      font-weight: 600;
-      cursor: pointer;
-      width: 100%;
-      text-align: center;
-    }
-
-    button:hover { background: var(--accent-dark); border-color: var(--accent-dark); }
-    button.secondary { background: #fff; color: var(--ink); border-color: var(--border); }
-    button.secondary:hover { background: #f2ece5; }
-    button.small { padding: 8px 12px; font-size: 0.88rem; width: auto; }
-
-    label { display: block; font-size: 0.9rem; font-weight: 600; margin: 10px 0 5px; }
-    input, select, textarea {
-      width: 100%;
-      padding: 11px 12px;
-      border: 1px solid var(--border);
-      border-radius: 11px;
-      background: #fff;
-      color: var(--ink);
-      font-size: 0.96rem;
-    }
-
-    .service-item {
-      border: 1px solid var(--border);
+      font-family: inherit;
       border-radius: 14px;
-      padding: 14px;
+      border: 1px solid var(--forest);
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--forest);
+      font-weight: 600;
+      font-size: 14px;
+      padding: 13px 16px;
+      cursor: pointer;
+      transition: transform .12s ease, background .15s ease, color .15s ease;
+    }
+    button:active { transform: scale(.99); }
+    button.primary, button.active { background: var(--forest); color: #fff; }
+    button.ghost { border-color: var(--line); color: var(--muted); background: #faf9f7; }
+    button.danger { border-color: #9e3b3b; color: #9e3b3b; background: #fff8f8; }
+    button.mini { padding: 8px 12px; font-size: 12px; border-radius: 10px; }
+    button:disabled { opacity: .4; cursor: not-allowed; }
+
+    .panel { display: none; margin-top: 22px; }
+    .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+    .panel-title { margin: 0; font-size: 18px; font-weight: 600; color: var(--forest); }
+
+    .progress-wrap { margin-bottom: 18px; }
+    .progress-meta { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+    .progress-track { height: 6px; background: #ece8e0; border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; width: 50%; background: linear-gradient(90deg, var(--forest), var(--accent)); transition: width .28s ease; }
+
+    .step { display: none; animation: fadeIn .2s ease; }
+    .step.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+    .q-card {
+      background: rgba(252, 251, 249, 0.96);
+      border: 1px solid #ede8df;
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+    .q-label { display: block; font-size: 14px; font-weight: 600; color: var(--ink); margin-bottom: 8px; }
+    .q-hint { font-size: 12px; color: var(--muted); margin: -4px 0 8px; }
+
+    select, input, textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid #dcd5c9;
+      border-radius: 12px;
       background: #fff;
-    }
-
-    .price { font-weight: 700; color: var(--accent-dark); }
-    .badge {
-      display: inline-block;
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      font-weight: 700;
-      background: #efe7df;
       color: var(--ink);
+      font-family: inherit;
+      font-size: 15px;
+      outline: none;
+      transition: border-color .15s ease, box-shadow .15s ease;
     }
-    .badge.ok { background: #e1f2e8; color: var(--ok); }
-    .badge.warn { background: #faecd9; color: var(--warn); }
+    select:focus, input:focus, textarea:focus {
+      border-color: var(--forest);
+      box-shadow: 0 0 0 3px rgba(43, 66, 53, .1);
+    }
+    textarea { min-height: 74px; resize: vertical; }
 
-    ul.policies { margin: 8px 0 0; padding-left: 18px; }
-    ul.policies li { margin-bottom: 6px; line-height: 1.45; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .step-actions { display: flex; gap: 10px; margin-top: 16px; }
+    .step-actions button { flex: 1; }
 
-    .hidden { display: none !important; }
-    .thumb {
-      width: 96px;
-      height: 96px;
+    .media-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .media-actions button { flex: 1; min-width: 150px; }
+    .preview { margin-top: 10px; max-height: 220px; width: 100%; object-fit: cover; border-radius: 14px; display: none; border: 1px solid var(--line); }
+
+    .diag {
+      margin-top: 16px;
+      padding: 18px;
+      border-radius: 18px;
+      background: var(--forest-soft);
+      border: 1px solid #d4dfd8;
+      display: none;
+      font-size: 14px;
+      line-height: 1.55;
+    }
+    .diag-hero { font-size: 18px; font-weight: 700; color: var(--forest); margin-top: 4px; }
+    .protocolo-box {
+      margin-top: 10px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: #fff;
+      border: 1px solid #dce5df;
+      font-size: 13px;
+    }
+    .alerta {
+      margin-top: 10px;
+      padding: 11px 13px;
+      border-radius: 12px;
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-line);
+      color: var(--warn-ink);
+      font-size: 13px;
+    }
+    .politica-lista { margin: 6px 0 0; padding-left: 18px; list-style-type: disc; }
+    .politica-lista li { margin-bottom: 5px; }
+    .politica-lista li:last-child { margin-bottom: 0; }
+
+    .filter-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .srv-card, .cita-card {
+      padding: 14px 16px;
+      border: 1px solid #ece7dd;
+      border-radius: 16px;
+      margin-bottom: 10px;
+      background: rgba(252, 251, 249, 0.96);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .cita-card.clickable { cursor: pointer; transition: border-color .15s ease, box-shadow .15s ease; }
+    .cita-card.clickable:hover { border-color: var(--forest); box-shadow: 0 4px 14px rgba(30, 41, 35, 0.08); }
+    .encuesta-detalle {
+      margin-top: 10px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--forest-soft);
+      border: 1px solid #d4dfd8;
+      font-size: 12.5px;
+      line-height: 1.55;
+    }
+    .encuesta-foto {
+      margin-top: 8px;
+      max-height: 190px;
+      width: 100%;
       object-fit: cover;
       border-radius: 10px;
-      border: 1px solid var(--border);
-      cursor: pointer;
+      border: 1px solid #c9d6cd;
+    }
+    .srv-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .srv-badge {
+      font-size: 11px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--forest-soft);
+      color: var(--forest);
+      white-space: nowrap;
+      font-weight: 600;
+    }
+    .srv-badge.directa { background: #f6efe4; color: #6e5229; }
+    .srv-footer { margin-top: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .horarios { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+    .msg { margin-top: 12px; font-size: 14px; color: var(--forest); font-weight: 600; }
+    .msg.error { color: #9e3b3b; }
+
+    .admin-foot { margin-top: 22px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .admin-link {
+      background: none; border: none; color: var(--muted); font-size: 12px; font-weight: 500;
+      padding: 6px 10px; text-decoration: underline; text-underline-offset: 3px;
+    }
+    .build-tag { font-size: 10px; color: #7a877e; letter-spacing: .08em; }
+    pre.json-out {
+      background: #1e2923; color: #eef3f0; padding: 12px; border-radius: 12px;
+      font-size: 11.5px; overflow: auto; max-height: 220px; display: none; text-align: left;
     }
 
-    .modal {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.72);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 999;
+    @media (max-width: 500px) {
+      body { background-attachment: scroll; }
+      .box { padding: 22px 16px; border-radius: 20px; }
+      .grid-2 { grid-template-columns: 1fr; }
+      .horarios { grid-template-columns: repeat(2, 1fr); }
     }
-    .modal img { max-width: 100%; max-height: 85vh; border-radius: 12px; }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <div class="card">
-      <div class="badge">v2026.12 · Caribe Verde, Barranquilla</div>
-      <h1>IDENTIVA</h1>
-      <p class="muted">Auténticamente tú · Cabina en Conjunto Bonavento · Atención lunes a domingo 08:00–20:00</p>
-      <div class="stack" style="margin-top: 14px;">
-        <button onclick="showSection('home')">Inicio</button>
-        <button class="secondary" onclick="showSection('services')">Servicios (15)</button>
-        <button class="secondary" onclick="showSection('survey')">Asesórame con IA (Encuesta + Foto)</button>
-        <button class="secondary" onclick="showSection('booking')">Agendar cita</button>
-        <button class="secondary" onclick="showSection('history')">Historial local</button>
+    <div class="box">
+      <header class="hero">
+        <h1 class="brand">IDENTIVA</h1>
+        <div class="tag">Auténticamente tú</div>
+        <p class="hero-sub">Asesoría estética personalizada y agenda en Barranquilla.</p>
+
+        <div class="nav-stack">
+          <button id="btn-agenda" type="button" onclick="abrir('agenda')">Agendar cita</button>
+          <button id="btn-encuesta" type="button" onclick="abrir('encuesta')">Realizar encuesta / Asesórame</button>
+          <button id="btn-servicios" type="button" onclick="abrir('servicios')">Mis servicios</button>
+        </div>
+        <div id="debug-error" class="msg error" style="display:none"></div>
+      </header>
+
+      <!-- PANEL ENCUESTA -->
+      <section id="panel-encuesta" class="panel">
+        <div class="panel-head">
+          <h2 class="panel-title">Realizar encuesta / Asesórame</h2>
+          <button type="button" class="ghost mini" onclick="cerrarPaneles()">Cerrar</button>
+        </div>
+
+        <div class="progress-wrap">
+          <div class="progress-meta">
+            <span id="step-label">Paso 1 de 2 · Inicio</span>
+            <span id="step-pct">50%</span>
+          </div>
+          <div class="progress-track"><div id="progress-fill" class="progress-fill"></div></div>
+        </div>
+
+        <form id="form-encuesta" novalidate onsubmit="analizarEncuesta(event)">
+          <div id="step-1" class="step active">
+            <div class="q-card">
+              <label class="q-label" for="edad">1. Edad</label>
+              <input id="edad" type="number" min="12" max="100" placeholder="Ej: 28" oninput="validarPaso1()" />
+            </div>
+
+            <div class="q-card">
+              <label class="q-label" for="objetivo">2. ¿Qué buscas mejorar hoy?</label>
+              <select id="objetivo" onchange="alCambiarObjetivo()">
+                <option value="">Selecciona...</option>
+                <option value="Masajes reductores">Masajes reductores (moldear cuerpo)</option>
+                <option value="manchas_deshidratacion">Manchas + deshidratación</option>
+                <option value="Limpieza suave / primera vez">Limpieza suave / primera vez</option>
+                <option value="Poros tapados / puntos negros">Poros tapados / puntos negros</option>
+                <option value="Manchas / renovación">Manchas / renovación</option>
+                <option value="Brillo para evento">Brillo para evento</option>
+                <option value="Textura / cicatrices leves">Textura / cicatrices leves</option>
+                <option value="Hidratación profunda">Hidratación profunda</option>
+                <option value="Rugosidad localizada">Rugosidad localizada</option>
+              </select>
+            </div>
+
+            <div id="msg-paso1" class="msg error"></div>
+
+            <div class="step-actions">
+              <button id="btn-next-1" type="button" class="primary" disabled onclick="irPaso(2)">Continuar</button>
+            </div>
+          </div>
+
+          <div id="step-2" class="step">
+            <div id="campos-perfil-facial">
+              <div class="q-card">
+                <label class="q-label" for="tipo-piel">¿Cómo sientes tu piel habitualmente?</label>
+                <select id="tipo-piel">
+                  <option value="">Selecciona...</option>
+                  <option>Normal / equilibrada</option>
+                  <option>Seca o tirante</option>
+                  <option>Grasa / brillo frecuente</option>
+                  <option>Mixta (zona T grasa)</option>
+                  <option>Sensible / reactiva</option>
+                </select>
+              </div>
+              <div class="q-card">
+                <label class="q-label" for="sensibilidad">Sensibilidad de tu piel</label>
+                <select id="sensibilidad">
+                  <option>Baja</option>
+                  <option>Media</option>
+                  <option>Alta (se irrita fácil)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="q-card">
+              <div class="q-label" style="margin-bottom:10px;color:var(--forest)">Antecedentes y ficha técnica</div>
+
+              <div id="ficha-facial">
+                <label class="q-label" for="tratamientos-previos">¿Te has realizado tratamientos faciales o estéticos antes?</label>
+                <select id="tratamientos-previos">
+                  <option>No, es mi primera vez</option>
+                  <option>Sí, limpiezas o hidrataciones</option>
+                  <option>Sí, peelings / ácidos / dermapen</option>
+                  <option>Sí, otros procedimientos estéticos</option>
+                </select>
+
+                <label class="q-label" for="detalle-previos" style="margin-top:12px">¿Cuál y hace cuánto? (opcional)</label>
+                <input id="detalle-previos" placeholder="Ej: Peeling hace 3 meses" />
+
+                <label class="q-label" for="reciente" style="margin-top:12px">¿Procedimientos en las últimas 2 semanas?</label>
+                <select id="reciente"><option>No</option><option>Sí</option></select>
+
+                <label class="q-label" for="condicion-piel" style="margin-top:12px">¿Condición que altere tu piel?</label>
+                <select id="condicion-piel" onchange="validarPaso2()">
+                  <option>Ninguna</option>
+                  <option>Sí, tengo una condición o alergia</option>
+                </select>
+
+                <label class="q-label" for="detalle-condicion" style="margin-top:12px">Especifica condición, alergias o medicamentos</label>
+                <textarea id="detalle-condicion" oninput="validarPaso2()" placeholder="Ej: Rosácea leve, alergia a fragancias, retinoides..."></textarea>
+
+                <div class="grid-2" style="margin-top:12px">
+                  <div>
+                    <label class="q-label" for="dermatologo">¿Dermatólogo actual?</label>
+                    <select id="dermatologo"><option>No</option><option>Sí</option></select>
+                  </div>
+                  <div>
+                    <label class="q-label" for="sol">Exposición solar sin filtro</label>
+                    <select id="sol">
+                      <option>No, uso protector</option>
+                      <option>A veces</option>
+                      <option>Sí, frecuente</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <div id="ficha-reductores" style="display:none">
+                <label class="q-label" for="red-peso">Peso actual (kg)</label>
+                <input id="red-peso" type="number" step="0.1" min="35" max="250" placeholder="Ej: 62.5" />
+
+                <div class="q-label" style="margin-top:14px">Medidas corporales (cm, opcionales)</div>
+                <div class="grid-2">
+                  <div><label class="q-hint" for="red-cintura">Cintura</label><input id="red-cintura" type="number" step="0.5" placeholder="Ej: 72" /></div>
+                  <div><label class="q-hint" for="red-abdomen-alto">Abdomen alto</label><input id="red-abdomen-alto" type="number" step="0.5" placeholder="Ej: 78" /></div>
+                  <div><label class="q-hint" for="red-abdomen-bajo">Abdomen bajo</label><input id="red-abdomen-bajo" type="number" step="0.5" placeholder="Ej: 88" /></div>
+                  <div><label class="q-hint" for="red-cadera">Cadera</label><input id="red-cadera" type="number" step="0.5" placeholder="Ej: 98" /></div>
+                  <div><label class="q-hint" for="red-muslo-der">Muslo derecho</label><input id="red-muslo-der" type="number" step="0.5" placeholder="Ej: 56" /></div>
+                  <div><label class="q-hint" for="red-muslo-izq">Muslo izquierdo</label><input id="red-muslo-izq" type="number" step="0.5" placeholder="Ej: 56" /></div>
+                </div>
+                <label class="q-hint" for="red-otras-medidas" style="margin-top:8px">Otras medidas / notas</label>
+                <input id="red-otras-medidas" placeholder="Ej: Brazos 29 cm, espalda baja..." />
+
+                <label class="q-label" for="red-area" style="margin-top:14px">¿Qué área deseas moldear?</label>
+                <textarea id="red-area" placeholder="Escribe libremente la zona (ej: abdomen bajo, cintura, espalda baja, muslos)..."></textarea>
+
+                <label class="q-label" for="red-enfermedad" style="margin-top:12px">Enfermedad o condición de salud</label>
+                <select id="red-enfermedad" onchange="validarPaso2()">
+                  <option value="">Selecciona...</option>
+                  <option>Ninguna</option>
+                  <option>Circulatorias / várices</option>
+                  <option>Hipertensión / presión alta</option>
+                  <option>Retención de líquidos marcada</option>
+                  <option>Embarazo o posparto reciente</option>
+                  <option>Alergias o sensibilidad en piel</option>
+                  <option>Otra condición médica</option>
+                </select>
+
+                <label class="q-label" for="red-detalle-salud" style="margin-top:12px">Detalles, medicación o cirugías recientes</label>
+                <textarea id="red-detalle-salud" oninput="validarPaso2()" placeholder="Ej: Tomo antihipertensivos, cesárea hace 8 meses..."></textarea>
+
+                <label class="q-label" for="red-sensibilidad" style="margin-top:12px">Sensibilidad al masaje / presión</label>
+                <select id="red-sensibilidad"><option>Baja</option><option>Media</option><option>Alta</option></select>
+              </div>
+            </div>
+
+            <div class="q-card">
+              <label id="lbl-foto" class="q-label">Valoración visual · Foto del área que deseas mejorar</label>
+              <div class="media-actions">
+                <button type="button" class="mini" onclick="document.getElementById('foto-camara').click()">Tomar foto con cámara</button>
+                <button type="button" class="mini ghost" onclick="document.getElementById('foto-galeria').click()">Elegir de galería</button>
+              </div>
+              <input id="foto-camara" type="file" accept="image/*" capture="environment" style="display:none" onchange="verFoto(this)" />
+              <input id="foto-galeria" type="file" accept="image/*" style="display:none" onchange="verFoto(this)" />
+              <div id="nombre-foto" class="q-hint" style="margin-top:8px">Sin foto seleccionada (opcional).</div>
+              <img id="preview" class="preview" alt="Vista previa" />
+            </div>
+
+            <div id="msg-paso2" class="msg error"></div>
+
+            <div class="step-actions">
+              <button type="button" class="ghost" onclick="irPaso(1)">Atrás</button>
+              <button id="btn-analizar-ia" type="submit" class="primary">Analizar y generar ficha</button>
+            </div>
+          </div>
+        </form>
+
+        <div id="diag" class="diag"></div>
+      </section>
+
+      <!-- PANEL MIS SERVICIOS -->
+      <section id="panel-servicios" class="panel">
+        <div class="panel-head">
+          <h2 class="panel-title">Mis servicios</h2>
+          <button type="button" class="ghost mini" onclick="cerrarPaneles()">Cerrar</button>
+        </div>
+        <div class="filter-row">
+          <button type="button" class="mini active" id="flt-todos" onclick="filtrarServicios('todos')">Todos (15)</button>
+          <button type="button" class="mini" id="flt-encuesta" onclick="filtrarServicios('encuesta')">Con encuesta</button>
+          <button type="button" class="mini" id="flt-directa" onclick="filtrarServicios('directa')">Agenda directa</button>
+        </div>
+        <div id="lista-servicios"></div>
+      </section>
+
+      <!-- PANEL AGENDA -->
+      <section id="panel-agenda" class="panel">
+        <div class="panel-head">
+          <h2 class="panel-title">Agendar cita</h2>
+          <button type="button" class="ghost mini" onclick="cerrarPaneles()">Cerrar</button>
+        </div>
+        <div class="q-card">
+          <label class="q-label" for="servicio-agenda">Servicio</label>
+          <select id="servicio-agenda" onchange="renderInfoAgenda()"></select>
+
+          <label class="q-label" for="modalidad-agenda" style="margin-top:14px">Modalidad de atención</label>
+          <select id="modalidad-agenda" onchange="cambiarModalidadAgenda()">
+            <option value="sede">Cabina · Caribe Verde, Conjunto Bonavento</option>
+            <option value="domicilio">A domicilio</option>
+          </select>
+
+          <div id="wrap-direccion-domicilio" style="display:none;margin-top:12px">
+            <label class="q-label" for="ciudad-domicilio">Ciudad o municipio</label>
+            <select id="ciudad-domicilio" onchange="actualizarPoliticaEnVivo(); renderInfoAgenda();">
+              <option value="Barranquilla">Barranquilla</option>
+              <option value="Otro">Fuera de Barranquilla</option>
+            </select>
+
+            <label class="q-label" for="direccion-domicilio" style="margin-top:12px">Dirección para domicilio</label>
+            <input
+              id="direccion-domicilio"
+              placeholder="Barrio, conjunto, torre/apto o ciudad y referencia"
+              oninput="actualizarPoliticaEnVivo()"
+            />
+          </div>
+
+          <div id="info-agenda" class="protocolo-box"></div>
+
+          <label class="q-label" for="dia" style="margin-top:14px">Día</label>
+          <input id="dia" type="date" onchange="renderHorarios()" />
+          <div id="horarios" class="horarios"></div>
+
+          <div id="sub-horarios-wrap" style="display:none;margin-top:10px">
+            <div class="q-hint" id="sub-horarios-label">Elige la hora:</div>
+            <div id="sub-horarios" class="horarios"></div>
+          </div>
+
+          <label class="q-label" for="nombre" style="margin-top:14px">Tu nombre</label>
+          <input id="nombre" placeholder="Nombre completo" />
+
+          <label class="q-label" for="celular" style="margin-top:14px">Número de celular (WhatsApp)</label>
+          <input id="celular" type="tel" placeholder="Ej: 3001234567" />
+
+          <button id="btn-confirmar-reserva" type="button" class="primary" style="width:100%;margin-top:16px" onclick="guardarCita()">Confirmar reserva</button>
+          <div id="msg-agenda" class="msg"></div>
+        </div>
+      </section>
+
+      <!-- PANEL RESERVAS GUARDADAS -->
+      <section id="panel-reservas" class="panel">
+        <div class="panel-head">
+          <h2 class="panel-title">Reservas guardadas</h2>
+          <button type="button" class="ghost mini" onclick="cerrarPaneles()">Cerrar</button>
+        </div>
+        <div class="filter-row">
+          <button type="button" class="mini primary" onclick="exportarJSON()">Exportar JSON</button>
+          <button type="button" class="mini danger" onclick="borrarReservas()">Limpiar historial</button>
+        </div>
+        <pre id="json-out" class="json-out"></pre>
+        <div id="lista-reservas"></div>
+      </section>
+
+      <div class="admin-foot">
+        <button type="button" class="admin-link" onclick="abrirReservasConClave()">Ver reservas guardadas</button>
+        <span class="build-tag">v2026.12 · Identiva</span>
       </div>
     </div>
-
-    <!-- INICIO -->
-    <section id="sec-home" class="card">
-      <h2>Políticas de reserva</h2>
-      <ul class="policies">
-        <li><strong>Modalidades:</strong> Cabina en Conjunto Bonavento (Caribe Verde, Barranquilla) o servicio a domicilio con recargo fijo de <strong>$20.000 COP</strong>.</li>
-        <li><strong>Horario:</strong> Lunes a domingo de <strong>08:00 a 20:00</strong> (intervalos de 15 minutos con buffer operativo).</li>
-        <li><strong>Anticipo:</strong> Se requiere un <strong>30% de abono no reembolsable</strong> para confirmar el cupo.</li>
-        <li><strong>Contacto obligatorio:</strong> Número de WhatsApp celular válido para coordinar tu cita.</li>
-      </ul>
-    </section>
-
-    <!-- SERVICIOS -->
-    <section id="sec-services" class="card hidden">
-      <h2>Servicios disponibles</h2>
-      <div id="services-list" class="stack"></div>
-    </section>
-
-    <!-- ENCUESTA IA -->
-    <section id="sec-survey" class="card hidden">
-      <h2>Encuesta de valoración con IA</h2>
-      <p class="muted">Paso 1: cuéntanos tu objetivo y sensibilidad. Paso 2: adjunta una foto opcional (se comprime automáticamente).</p>
-
-      <label for="sv-name">Nombre</label>
-      <input id="sv-name" type="text" placeholder="Tu nombre" />
-
-      <div class="row">
-        <div>
-          <label for="sv-zone">Zona de interés</label>
-          <select id="sv-zone">
-            <option value="Rostro">Rostro</option>
-            <option value="Cuerpo">Cuerpo</option>
-            <option value="Rostro y cuerpo">Rostro y cuerpo</option>
-          </select>
-        </div>
-        <div>
-          <label for="sv-skin">Tipo de piel / condición</label>
-          <select id="sv-skin">
-            <option value="Mixta / grasa">Mixta / grasa</option>
-            <option value="Seca / deshidratada">Seca / deshidratada</option>
-            <option value="Sensible / reactiva">Sensible / reactiva</option>
-            <option value="Tensión muscular / retención">Tensión muscular / retención</option>
-          </select>
-        </div>
-      </div>
-
-      <label for="sv-goal">Objetivo principal</label>
-      <textarea id="sv-goal" rows="3" placeholder="Ej. Limpieza profunda, control de brillo, drenaje o relajación..."></textarea>
-
-      <label for="sv-photo">Foto opcional</label>
-      <input id="sv-photo" type="file" accept="image/*" />
-      <div id="sv-preview-wrap" class="hidden" style="margin-top: 10px;">
-        <img id="sv-preview" class="thumb" alt="Vista previa" />
-      </div>
-
-      <div class="stack" style="margin-top: 14px;">
-        <button id="btn-analyze" onclick="runSurveyAnalysis()">Analizar con IA y generar ficha</button>
-      </div>
-
-      <div id="sv-result" class="service-item hidden" style="margin-top: 14px;"></div>
-    </section>
-
-    <!-- RESERVA -->
-    <section id="sec-booking" class="card hidden">
-      <h2>Agendar cita</h2>
-
-      <label for="bk-client">Nombre completo</label>
-      <input id="bk-client" type="text" required placeholder="Nombre y apellido" />
-
-      <label for="bk-whatsapp">WhatsApp celular (obligatorio)</label>
-      <input id="bk-whatsapp" type="tel" required placeholder="Ej. 3001234567" />
-
-      <label for="bk-service">Servicio</label>
-      <select id="bk-service" onchange="updateBookingSummary()"></select>
-
-      <label for="bk-mode">Modalidad</label>
-      <select id="bk-mode" onchange="toggleModeFields()">
-        <option value="cabina">Cabina (Conjunto Bonavento)</option>
-        <option value="domicilio">Domicilio (+$20.000 COP)</option>
-      </select>
-
-      <div id="domicilio-fields" class="hidden">
-        <div class="row">
-          <div>
-            <label for="bk-city">Ciudad</label>
-            <select id="bk-city">
-              <option value="Barranquilla">Barranquilla</option>
-              <option value="Soledad">Soledad</option>
-              <option value="Puerto Colombia">Puerto Colombia</option>
-            </select>
-          </div>
-          <div>
-            <label for="bk-address">Dirección / conjunto</label>
-            <input id="bk-address" type="text" placeholder="Barrio, calle y apto" />
-          </div>
-        </div>
-      </div>
-
-      <div class="row">
-        <div>
-          <label for="bk-date">Fecha</label>
-          <input id="bk-date" type="date" onchange="populateSlots()" />
-        </div>
-        <div>
-          <label for="bk-time">Hora (08:00–20:00, cada 15 min)</label>
-          <select id="bk-time" onchange="updateBookingSummary()"></select>
-        </div>
-      </div>
-
-      <div id="bk-summary" class="service-item" style="margin-top: 14px;"></div>
-
-      <div class="stack" style="margin-top: 14px;">
-        <button onclick="submitBooking()">Confirmar reserva</button>
-      </div>
-      <p id="bk-status" class="muted" style="margin-top: 10px;"></p>
-    </section>
-
-    <!-- HISTORIAL -->
-    <section id="sec-history" class="card hidden">
-      <h2>Historial local de reservas</h2>
-      <div class="row">
-        <input id="hist-pass" type="password" placeholder="Contraseña para marcar Pagado (identiva2026)" />
-        <button class="secondary small" onclick="unlockHistory()">Validar</button>
-      </div>
-      <p id="hist-auth-msg" class="muted" style="margin-top: 8px;">Modo lectura: ingresa la clave para alternar el estado del 30%.</p>
-      <div id="history-list" class="stack" style="margin-top: 12px;"></div>
-    </section>
-  </div>
-
-  <div id="photo-modal" class="modal hidden" onclick="closeModal()">
-    <img id="modal-img" alt="Foto ampliada" />
   </div>
 
   <script>
-    const CALENDAR_WEBHOOK = "https://script.google.com/macros/s/AKfycbwcwi6luYRb1jHcP_0NLVRHw9Lx3qnJwFc9lNnmmQz6k2WOPGpFHx4YlV8f3dEAk6gq/exec";
-    const BUFFER_MIN = 15;
-    const DEPOSIT_RATE = 0.30;
-    const DOMICILIO_FEE = 20000;
-    const HISTORY_PASS = "identiva2026";
-    const STORAGE_KEY = "identiva_reservas_v2026_12";
-
-    const SERVICES = [
-      { name: "Limpieza facial profunda", price: 95000, duration: 60 },
-      { name: "Hidratación facial intensiva", price: 85000, duration: 60 },
-      { name: "Dermaplaning", price: 110000, duration: 60 },
-      { name: "Peeling químico suave", price: 120000, duration: 45 },
-      { name: "Microdermoabrasión", price: 100000, duration: 60 },
-      { name: "Radiofrecuencia facial", price: 115000, duration: 45 },
-      { name: "Masaje relajante corporal", price: 95000, duration: 60 },
-      { name: "Masaje descontracturante", price: 110000, duration: 60 },
-      { name: "Drenaje linfático manual", price: 105000, duration: 60 },
-      { name: "Maderoterapia corporal", price: 120000, duration: 60 },
-      { name: "Reducción localizada / moldeo", price: 125000, duration: 60 },
-      { name: "Exfoliación e hidratación corporal", price: 90000, duration: 60 },
-      { name: "Tratamiento anti-acné / control grasa", price: 95000, duration: 60 },
-      { name: "Iluminación y revitalización cutánea", price: 105000, duration: 60 },
-      { name: "Protocolo combinado de cabina", price: 150000, duration: 90 }
-    ];
-
-    let historyUnlocked = false;
-    let compressedPhotoBase64 = "";
-    let lastAiRecommendation = null;
-
-    function formatCOP(n) {
-      return new Intl.NumberFormat("es-CO", { style: "currency", currency: "COP", maximumFractionDigits: 0 }).format(n);
-    }
-
-    function showSection(id) {
-      ["home", "services", "survey", "booking", "history"].forEach((s) => {
-        document.getElementById("sec-" + s).classList.toggle("hidden", s !== id);
-      });
-      if (id === "history") renderHistory();
-    }
-
-    function initServices() {
-      const list = document.getElementById("services-list");
-      const sel = document.getElementById("bk-service");
-      list.innerHTML = "";
-      sel.innerHTML = "";
-
-      SERVICES.forEach((srv, idx) => {
-        const div = document.createElement("div");
-        div.className = "service-item";
-        div.innerHTML = `
-          <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;">
-            <strong>${srv.name}</strong>
-            <span class="price">${formatCOP(srv.price)}</span>
-          </div>
-          <div class="muted" style="margin-top:4px;">Duración: ${srv.duration} min · Buffer: ${BUFFER_MIN} min</div>
-          <button class="secondary small" style="margin-top:10px;" onclick="selectServiceForBooking(${idx})">Agendar este servicio</button>
-        `;
-        list.appendChild(div);
-
-        const opt = document.createElement("option");
-        opt.value = idx;
-        opt.textContent = `${srv.name} — ${formatCOP(srv.price)}`;
-        sel.appendChild(opt);
-      });
-    }
-
-    function selectServiceForBooking(idx) {
-      document.getElementById("bk-service").value = String(idx);
-      showSection("booking");
-      updateBookingSummary();
-    }
-
-    function toggleModeFields() {
-      const isDom = document.getElementById("bk-mode").value === "domicilio";
-      document.getElementById("domicilio-fields").classList.toggle("hidden", !isDom);
-      updateBookingSummary();
-    }
-
-    function bogotaNowParts() {
-      const now = new Date();
-      const parts = new Intl.DateTimeFormat("en-CA", {
-        timeZone: "America/Bogota",
-        year: "numeric", month: "2-digit", day: "2-digit",
-        hour: "2-digit", minute: "2-digit", hour12: false
-      }).formatToParts(now);
-      const map = Object.fromEntries(parts.map((p) => [p.type, p.value]));
-      return {
-        date: `${map.year}-${map.month}-${map.day}`,
-        minutes: Number(map.hour) * 60 + Number(map.minute)
-      };
-    }
-
-    function esHoraPasada(dateStr, minutesFromMidnight) {
-      const now = bogotaNowParts();
-      if (dateStr < now.date) return true;
-      if (dateStr > now.date) return false;
-      return minutesFromMidnight <= now.minutes;
-    }
-
-    function populateSlots() {
-      const dateInput = document.getElementById("bk-date");
-      const timeSel = document.getElementById("bk-time");
-      const now = bogotaNowParts();
-      if (!dateInput.min) dateInput.min = now.date;
-      if (!dateInput.value || dateInput.value < now.date) dateInput.value = now.date;
-
-      timeSel.innerHTML = "";
-      for (let m = 8 * 60; m <= 20 * 60; m += 15) {
-        if (esHoraPasada(dateInput.value, m)) continue;
-        const hh = String(Math.floor(m / 60)).padStart(2, "0");
-        const mm = String(m % 60).padStart(2, "0");
-        const opt = document.createElement("option");
-        opt.value = `${hh}:${mm}`;
-        opt.textContent = `${hh}:${mm}`;
-        timeSel.appendChild(opt);
+    window.addEventListener("error", function (ev) {
+      const box = document.getElementById("debug-error");
+      if (box) {
+        box.style.display = "block";
+        box.textContent = "Error de script: " + (ev.message || "revisa el archivo index.html");
       }
-
-      if (!timeSel.options.length) {
-        const opt = document.createElement("option");
-        opt.value = "";
-        opt.textContent = "Sin horarios disponibles hoy";
-        timeSel.appendChild(opt);
-      }
-      updateBookingSummary();
-    }
-
-    function updateBookingSummary() {
-      const srv = SERVICES[Number(document.getElementById("bk-service").value || 0)];
-      const isDom = document.getElementById("bk-mode").value === "domicilio";
-      const total = srv.price + (isDom ? DOMICILIO_FEE : 0);
-      const deposit = Math.round(total * DEPOSIT_RATE);
-      const timeVal = document.getElementById("bk-time").value || "--:--";
-
-      document.getElementById("bk-summary").innerHTML = `
-        <div><strong>${srv.name}</strong> · ${isDom ? "Domicilio" : "Cabina"}</div>
-        <div class="muted">Hora: ${timeVal} · Total: <strong>${formatCOP(total)}</strong> · Abono 30%: <strong>${formatCOP(deposit)}</strong></div>
-      `;
-    }
-
-    document.getElementById("sv-photo").addEventListener("change", async (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) { compressedPhotoBase64 = ""; return; }
-      compressedPhotoBase64 = await compressImage(file, 720, 0.72);
-      const img = document.getElementById("sv-preview");
-      img.src = compressedPhotoBase64;
-      document.getElementById("sv-preview-wrap").classList.remove("hidden");
     });
 
-    function compressImage(file, maxSide, quality) {
-      return new Promise((resolve) => {
-        const reader = new FileReader();
-        reader.onload = () => {
-          const img = new Image();
-          img.onload = () => {
-            const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
-            const canvas = document.createElement("canvas");
-            canvas.width = Math.round(img.width * scale);
-            canvas.height = Math.round(img.height * scale);
-            const ctx = canvas.getContext("2d");
-            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-            resolve(canvas.toDataURL("image/jpeg", quality));
-          };
-          img.src = reader.result;
-        };
-        reader.readAsDataURL(file);
+    const CALENDAR_WEBHOOK = "https://script.google.com/macros/s/AKfycbwcwi6luYRb1jHcP_0NLVRHw9Lx3qnJwFc9lNnmmQz6k2WOPGpFHx4YlV8f3dEAk6gq/exec";
+    const CLAVE_PANEL = "identiva2026";
+    const BUFFER_MIN = 15;
+    const RECARGO_DOMICILIO = 20000;
+    const ANTICIPO_PCT = 0.30;
+
+    const SERVICIOS = [
+      { nombre: "Facial básica", min: 60, sesiones: "1 a 3 sesiones (mantenimiento)", frecuencia: "Cada 3–4 semanas", beneficios: "Limpieza suave, hidratación superficial y descanso para pieles sensibles o primerizas." },
+      { nombre: "Higiene facial profunda", min: 90, sesiones: "3 a 6 sesiones", frecuencia: "Cada 4–6 semanas", beneficios: "Extracción controlada, desobstrucción de poros, reducción de puntos negros y mejor textura." },
+      { nombre: "Micropunción con Dermapen", min: 60, sesiones: "3 a 6 sesiones", frecuencia: "Cada 3–4 semanas", beneficios: "Estimula colágeno, mejora cicatrices leves, poros dilatados y firmeza cutánea." },
+      { nombre: "Porcelanización facial", min: 60, sesiones: "1 a 3 sesiones (o pre-evento)", frecuencia: "Cada 2–4 semanas", beneficios: "Efecto luminoso inmediato, uniformidad visual y piel más lisa para eventos." },
+      { nombre: "Peeling químico", min: 45, sesiones: "3 a 5 sesiones", frecuencia: "Cada 3–4 semanas", beneficios: "Renovación celular, atenúa manchas superficiales, tono irregular y líneas finas." },
+      { nombre: "Pasta ácida", min: 45, sesiones: "2 a 4 sesiones", frecuencia: "Cada 3–4 semanas", beneficios: "Suaviza rugosidad localizada y aporta renovación controlada en zonas específicas." },
+      { nombre: "Mesoterapia facial", min: 45, sesiones: "4 a 6 sesiones", frecuencia: "Cada 2–3 semanas", beneficios: "Hidratación profunda, revitalización y soporte de barrera (ideal antes de despigmentar)." },
+      { nombre: "Plasma rico en plaquetas", min: 60, sesiones: "3 a 4 sesiones (según valoración)", frecuencia: "Cada 4–6 semanas", beneficios: "Bioestimulación regenerativa, mejora de luminosidad, textura y firmeza. Requiere validación médica previa." },
+      { nombre: "Masajes reductores", min: 60, sesiones: "6 a 12 sesiones", frecuencia: "2–3 veces por semana", beneficios: "Apoyo en moldeamiento localizado, activación circulatoria, drenaje y mejora de la textura cutánea." },
+      { nombre: "Masajes relajantes", min: 60, sesiones: "1 a 4 sesiones (o continuo)", frecuencia: "Cada 1–2 semanas o mensual", beneficios: "Reduce tensión muscular, estrés acumulado y mejora la sensación de bienestar." },
+      { nombre: "Cejas con y sin pigmentación", min: 30, sesiones: "1 sesión (retoque según diseño)", frecuencia: "Cada 3–5 semanas", beneficios: "Definición, marco facial armónico y mayor densidad visual." },
+      { nombre: "Pestañas punto", min: 60, sesiones: "1 sesión", frecuencia: "Cada 2–3 semanas", beneficios: "Realce inmediato de la mirada y volumen modular sin carga permanente." },
+      { nombre: "Epilación de bozo", min: 15, sesiones: "Según crecimiento (mantenimiento)", frecuencia: "Cada 2–3 semanas", beneficios: "Retiro rápido del vello facial superior con acabado limpio." },
+      { nombre: "Epilación de axilas", min: 30, sesiones: "Según crecimiento (mantenimiento)", frecuencia: "Cada 3–4 semanas", beneficios: "Piel más limpia y menor sensación de acumulación frente al rasurado." },
+      { nombre: "Epilación de piernas", min: 45, sesiones: "Según crecimiento (mantenimiento)", frecuencia: "Cada 3–4 semanas", beneficios: "Suavidad prolongada y acabado uniforme en la zona." }
+    ];
+
+    const CON_ENCUESTA = new Set([
+      "Facial básica", "Higiene facial profunda", "Micropunción con Dermapen",
+      "Porcelanización facial", "Peeling químico", "Pasta ácida",
+      "Mesoterapia facial", "Plasma rico en plaquetas", "Masajes reductores"
+    ]);
+
+    let horaElegida = "";
+    let horaBaseElegida = "";
+    let ultimaFicha = null;
+    let filtroActual = "todos";
+    let slotsDisponiblesBackend = new Set();
+    let fotoActual = null;
+    let fotoComprimida = null;
+    let analisisFotoActual = null;
+    let reservaAbiertaIdx = null;
+    let sel = null;
+    let renderSeq = 0;
+    let modalidadAtencion = "sede";
+
+    document.addEventListener("DOMContentLoaded", function () {
+      sel = document.getElementById("servicio-agenda");
+      if (sel) {
+        SERVICIOS.forEach(s => {
+          const opt = document.createElement("option");
+          opt.value = s.nombre;
+          opt.textContent = `${s.nombre} (${s.min} min)`;
+          sel.appendChild(opt);
+        });
+      }
+      const diaInput = document.getElementById("dia");
+      if (diaInput) diaInput.min = hoyISO();
+    });
+
+    function formatoCOP(valor) {
+      return new Intl.NumberFormat("es-CO", {
+        style: "currency", currency: "COP", maximumFractionDigits: 0
+      }).format(valor);
+    }
+
+    function hoyISO() {
+      const partes = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "America/Bogota", year: "numeric", month: "2-digit", day: "2-digit"
+      }).formatToParts(new Date());
+      return `${partes.find(p => p.type === "year")?.value || ""}-${partes.find(p => p.type === "month")?.value || ""}-${partes.find(p => p.type === "day")?.value || ""}`;
+    }
+
+    function ahoraBogotaMinutos() {
+      const partes = new Intl.DateTimeFormat("en-GB", {
+        timeZone: "America/Bogota", hour: "2-digit", minute: "2-digit", hour12: false
+      }).formatToParts(new Date());
+      return Number(partes.find(p => p.type === "hour")?.value || 0) * 60 + Number(partes.find(p => p.type === "minute")?.value || 0);
+    }
+
+    function esFechaPasada(isoDate) { return Boolean(isoDate) && isoDate < hoyISO(); }
+
+    function esHoraPasada(dia, hhmm) {
+      if (!dia || !hhmm) return false;
+      if (esFechaPasada(dia)) return true;
+      if (dia !== hoyISO()) return false;
+      return parseMinutos(normHora(hhmm)) <= ahoraBogotaMinutos();
+    }
+
+    function normHora(h) {
+      const m = String(h || "").trim().match(/^(\d{1,2}):(\d{2})/);
+      return m ? `${m[1].padStart(2, "0")}:${m[2]}` : "";
+    }
+
+    function parseMinutos(hhmm) {
+      const [h, m] = hhmm.split(":").map(Number);
+      return h * 60 + m;
+    }
+
+    function esDomicilioBarranquilla() {
+      return (document.getElementById("ciudad-domicilio")?.value || "Barranquilla") === "Barranquilla";
+    }
+
+    function obtenerPuntosPoliticaReserva() {
+      const dirInput = (document.getElementById("direccion-domicilio")?.value || "").trim();
+      const puntos = [
+        "Para confirmar tu cita y reservar tu espacio, te solicitamos el abono del 30% del valor de la sesión una vez agendada."
+      ];
+
+      if (modalidadAtencion === "domicilio") {
+        const enBquilla = esDomicilioBarranquilla();
+        const lugarDom = dirInput ? `en ${dirInput}` : "(indica tu dirección completa)";
+        const tarifaTxt = enBquilla
+          ? "valor de $20.000 COP por ser en Barranquilla"
+          : "sujeto a confirmación y valor según la dirección elegida fuera de Barranquilla";
+        puntos.push(`Atención a domicilio ${lugarDom} — ${tarifaTxt}.`);
+      } else {
+        puntos.push("Atención en cabina en Caribe Verde, Conjunto Bonavento.");
+      }
+
+      puntos.push("Este anticipo no es reembolsable, ya que el horario se habilita exclusivamente para ti.");
+      puntos.push("Una vez registrada tu solicitud, te llegará un mensaje a WhatsApp con la confirmación de tu cita y los medios de pago; por ese mismo canal podrás resolver cualquier duda o consulta que tengas.");
+
+      return puntos;
+    }
+
+    function obtenerTextoPoliticaReserva() { return obtenerPuntosPoliticaReserva().join(" "); }
+
+    function actualizarPoliticaEnVivo() {
+      const ul = document.getElementById("politica-reserva-lista");
+      if (ul) ul.innerHTML = obtenerPuntosPoliticaReserva().map(p => `<li>${p}</li>`).join("");
+    }
+
+    function cambiarModalidadAgenda() {
+      modalidadAtencion = document.getElementById("modalidad-agenda")?.value || "sede";
+      const wrapDir = document.getElementById("wrap-direccion-domicilio");
+      if (wrapDir) wrapDir.style.display = modalidadAtencion === "domicilio" ? "block" : "none";
+      renderInfoAgenda();
+    }
+
+    function filtrarServicios(tipo) {
+      filtroActual = tipo;
+      ["todos", "encuesta", "directa"].forEach(t => {
+        document.getElementById("flt-" + t)?.classList.toggle("active", t === tipo);
+      });
+      const cont = document.getElementById("lista-servicios");
+      if (!cont) return;
+      cont.innerHTML = "";
+
+      SERVICIOS.filter(s => {
+        const req = CON_ENCUESTA.has(s.nombre);
+        return tipo === "encuesta" ? req : tipo === "directa" ? !req : true;
+      }).forEach(s => {
+        const req = CON_ENCUESTA.has(s.nombre);
+        const card = document.createElement("div");
+        card.className = "srv-card";
+        card.innerHTML = `
+          <div class="srv-top">
+            <strong>${s.nombre}</strong>
+            <span class="srv-badge ${req ? "" : "directa"}">${s.min} min · ${req ? "Con encuesta" : "Directa"}</span>
+          </div>
+          <div style="margin-top:6px"><strong>Sesiones:</strong> ${s.sesiones} · <strong>Frecuencia:</strong> ${s.frecuencia}</div>
+          <div style="color:var(--muted);margin-top:4px">${s.beneficios}</div>
+          <div class="srv-footer">
+            <span style="font-size:11px;color:var(--muted)">${req ? "Evaluación previa" : "Sin encuesta"}</span>
+            <button type="button" class="mini ${req ? "" : "primary"}" onclick="${req ? `abrirEncuestaServicio('${s.nombre.replace(/'/g, "\\'")}')` : `irDirecto('${s.nombre.replace(/'/g, "\\'")}')`}">
+              ${req ? "Evaluar" : "Agendar"}
+            </button>
+          </div>
+        `;
+        cont.appendChild(card);
       });
     }
 
-    function localFallbackRecommendation(survey) {
-      if (survey.zone === "Cuerpo" || survey.skin === "Tensión muscular / retención") {
-        return { servicio: "Masaje descontracturante", motivo: "Recomendación local por tensión o zona corporal.", cuidados: ["Hidratación constante"], advertencia: "Respaldo local activo." };
+    function abrirEncuestaServicio(nombre) {
+      abrir("encuesta");
+      if (nombre === "Masajes reductores") {
+        const obj = document.getElementById("objetivo");
+        if (obj) { obj.value = "Masajes reductores"; alCambiarObjetivo(); }
       }
-      if (survey.skin === "Mixta / grasa") {
-        return { servicio: "Limpieza facial profunda", motivo: "Recomendación local para control de impurezas.", cuidados: ["Bloqueador solar diario"], advertencia: "Respaldo local activo." };
-      }
-      return { servicio: "Hidratación facial intensiva", motivo: "Recomendación local equilibrada.", cuidados: ["Evitar exfoliantes fuertes 48h"], advertencia: "Respaldo local activo." };
     }
 
-    async function runSurveyAnalysis() {
-      const btn = document.getElementById("btn-analyze");
-      const box = document.getElementById("sv-result");
-      const survey = {
-        name: document.getElementById("sv-name").value.trim(),
-        zone: document.getElementById("sv-zone").value,
-        skin: document.getElementById("sv-skin").value,
-        goal: document.getElementById("sv-goal").value.trim(),
-        hasPhoto: Boolean(compressedPhotoBase64)
-      };
-
-      btn.disabled = true;
-      btn.textContent = "Analizando...";
-      box.classList.remove("hidden");
-      box.innerHTML = `<div class="muted">Consultando asesoría...</div>`;
-
-      let rec = null;
-      let sourceLabel = "Respaldo local";
-
-      try {
-        const res = await fetch(CALENDAR_WEBHOOK, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            action: "asesoria_ia",
-            survey,
-            photoBase64: compressedPhotoBase64
-          })
-        });
-        const data = await res.json();
-        if (data && data.ok && data.recomendacion) {
-          rec = data.recomendacion;
-          sourceLabel = "IA (" + (data.model || "Gemini") + ")";
+    function abrir(panel) {
+      ["encuesta", "agenda", "servicios", "reservas"].forEach(p => {
+        const el = document.getElementById("panel-" + p);
+        if (el) el.style.display = p === panel ? "block" : "none";
+        document.getElementById("btn-" + p)?.classList.toggle("active", p === panel);
+      });
+      if (panel === "servicios") filtrarServicios(filtroActual);
+      if (panel === "agenda") {
+        const diaInput = document.getElementById("dia");
+        const minHoy = hoyISO();
+        if (diaInput) {
+          diaInput.min = minHoy;
+          if (diaInput.value && diaInput.value < minHoy) diaInput.value = "";
         }
-      } catch (_) {}
-
-      if (!rec) rec = localFallbackRecommendation(survey);
-      lastAiRecommendation = { survey, rec, sourceLabel, photo: compressedPhotoBase64 };
-
-      const srvIdx = Math.max(0, SERVICES.findIndex((s) => s.name.toLowerCase() === String(rec.servicio || "").toLowerCase()));
-      box.innerHTML = `
-        <div class="badge ok">${sourceLabel}</div>
-        <h3 style="margin-top:8px;">${rec.servicio || SERVICES[srvIdx].name}</h3>
-        <p>${rec.motivo || ""}</p>
-        ${rec.advertencia ? `<p class="muted"><strong>Nota:</strong> ${rec.advertencia}</p>` : ""}
-        <button class="small" onclick="selectServiceForBooking(${srvIdx})">Agendar tratamiento sugerido</button>
-      `;
-
-      btn.disabled = false;
-      btn.textContent = "Analizar con IA y generar ficha";
+        renderInfoAgenda();
+      }
+      if (panel === "reservas") renderReservas();
     }
 
-    async function submitBooking() {
-      const client = document.getElementById("bk-client").value.trim();
-      const whatsapp = document.getElementById("bk-whatsapp").value.trim();
-      const date = document.getElementById("bk-date").value;
-      const time = document.getElementById("bk-time").value;
-      const status = document.getElementById("bk-status");
+    function cerrarPaneles() {
+      ["encuesta", "agenda", "servicios", "reservas"].forEach(p => {
+        const el = document.getElementById("panel-" + p);
+        if (el) el.style.display = "none";
+        document.getElementById("btn-" + p)?.classList.remove("active");
+      });
+    }
 
-      if (!client || whatsapp.length < 7 || !date || !time) {
-        status.textContent = "Completa nombre, WhatsApp válido, fecha y hora.";
+    function abrirReservasConClave() {
+      if (prompt("Ingresa la clave de administración:") !== CLAVE_PANEL) {
+        alert("Clave incorrecta.");
         return;
       }
+      abrir("reservas");
+    }
 
-      const srv = SERVICES[Number(document.getElementById("bk-service").value || 0)];
-      const mode = document.getElementById("bk-mode").value;
-      const isDom = mode === "domicilio";
-      const total = srv.price + (isDom ? DOMICILIO_FEE : 0);
-      const deposit = Math.round(total * DEPOSIT_RATE);
+    function irDirecto(nombreServicio) {
+      if (!sel) sel = document.getElementById("servicio-agenda");
+      if (sel) {
+        const existe = Array.from(sel.options).some(o => o.value === nombreServicio);
+        if (!existe) {
+          const s = SERVICIOS.find(x => x.nombre === nombreServicio);
+          const opt = document.createElement("option");
+          opt.value = nombreServicio;
+          opt.textContent = s ? `${s.nombre} (${s.min} min)` : nombreServicio;
+          sel.appendChild(opt);
+        }
+        sel.value = nombreServicio;
+      }
+      const msg = document.getElementById("msg-agenda");
+      if (msg) { msg.className = "msg"; msg.textContent = ""; }
+      abrir("agenda");
+    }
 
-      const record = {
-        id: "IDV-" + Date.now(),
-        createdAt: new Date().toISOString(),
-        cliente: client,
-        whatsapp,
-        servicio: srv.name,
-        duracionMin: srv.duration,
-        modalidad: mode,
-        ciudad: isDom ? document.getElementById("bk-city").value : "Barranquilla",
-        direccion: isDom ? document.getElementById("bk-address").value.trim() : "Cabina Conjunto Bonavento",
-        fecha: date,
-        hora: time,
-        inicio: `${date}T${time}:00-05:00`,
-        total,
-        abono30: deposit,
-        estadoAbono: "Pendiente",
-        surveyMeta: lastAiRecommendation ? {
-          source: lastAiRecommendation.sourceLabel,
-          recomendacion: lastAiRecommendation.rec,
-          photo: lastAiRecommendation.photo || ""
-        } : null
-      };
+    function esReductores(obj) { return obj === "Masajes reductores" || obj === "Moldear cuerpo"; }
 
-      const existing = getHistory();
-      existing.unshift(record);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(existing));
+    function validarPaso1() {
+      const edad = Number(document.getElementById("edad")?.value);
+      const obj = document.getElementById("objetivo")?.value || "";
+      const ok = edad >= 12 && edad <= 100 && Boolean(obj);
+      const btn = document.getElementById("btn-next-1");
+      if (btn) btn.disabled = !ok;
+      const msg = document.getElementById("msg-paso1");
+      if (msg) msg.textContent = "";
+      return ok;
+    }
 
-      status.textContent = "Guardando reserva...";
+    function validarPaso2() {
+      const obj = document.getElementById("objetivo")?.value || "";
+      const msg = document.getElementById("msg-paso2");
+      if (msg) msg.textContent = "";
+
+      if (esReductores(obj)) {
+        const peso = Number(document.getElementById("red-peso")?.value);
+        const area = (document.getElementById("red-area")?.value || "").trim();
+        const enf = document.getElementById("red-enfermedad")?.value || "";
+        const detSalud = (document.getElementById("red-detalle-salud")?.value || "").trim();
+
+        if (!(peso >= 35 && peso <= 250) || !area || !enf) {
+          if (msg) msg.textContent = "Completa peso (kg), área a moldear y condición de salud.";
+          return false;
+        }
+        if (enf !== "Ninguna" && !detSalud) {
+          if (msg) msg.textContent = "Debes especificar la enfermedad, alergia o medicación para continuar.";
+          return false;
+        }
+        return true;
+      }
+
+      const tipoPiel = document.getElementById("tipo-piel")?.value || "";
+      const condPiel = document.getElementById("condicion-piel")?.value || "Ninguna";
+      const detCond = (document.getElementById("detalle-condicion")?.value || "").trim();
+
+      if (!tipoPiel) {
+        if (msg) msg.textContent = "Selecciona cómo sientes tu piel habitualmente.";
+        return false;
+      }
+      if (condPiel !== "Ninguna" && !detCond) {
+        if (msg) msg.textContent = "Debes especificar la condición, alergia o medicamento para continuar.";
+        return false;
+      }
+      return true;
+    }
+
+    function alCambiarObjetivo() {
+      const obj = document.getElementById("objetivo")?.value || "";
+      const diag = document.getElementById("diag");
+      if (diag) diag.style.display = "none";
+      validarPaso1();
+      if (!obj) return;
+
+      const reductores = esReductores(obj);
+      document.getElementById("campos-perfil-facial").style.display = reductores ? "none" : "block";
+      document.getElementById("ficha-facial").style.display = reductores ? "none" : "block";
+      document.getElementById("ficha-reductores").style.display = reductores ? "block" : "none";
+      document.getElementById("lbl-foto").textContent = reductores
+        ? "Valoración visual · Foto del área que deseas mejorar"
+        : "Valoración visual · Foto de la zona";
+    }
+
+    function irPaso(n) {
+      if (n > 1 && !validarPaso1()) {
+        const msg = document.getElementById("msg-paso1");
+        if (msg) msg.textContent = "Ingresa una edad válida (12–100) y selecciona tu objetivo.";
+        return;
+      }
+      [1, 2].forEach(i => document.getElementById("step-" + i)?.classList.toggle("active", i === n));
+      const titulos = { 1: "Inicio", 2: "Antecedentes, ficha y foto" };
+      document.getElementById("step-label").textContent = `Paso ${n} de 2 · ${titulos[n]}`;
+      document.getElementById("step-pct").textContent = `${n * 50}%`;
+      document.getElementById("progress-fill").style.width = `${n * 50}%`;
+    }
+
+    function renderInfoAgenda() {
+      if (!sel) sel = document.getElementById("servicio-agenda");
+      const s = SERVICIOS.find(x => x.nombre === sel?.value) || SERVICIOS[0];
+      const info = document.getElementById("info-agenda");
+      const esDom = modalidadAtencion === "domicilio";
+      const enBquilla = esDom && esDomicilioBarranquilla();
+      const lugarTxt = !esDom
+        ? "Cabina · Caribe Verde, Conjunto Bonavento"
+        : enBquilla
+          ? `A domicilio en Barranquilla (${formatoCOP(RECARGO_DOMICILIO)})`
+          : "A domicilio (sujeto a dirección)";
+
+      const precioBase = Number(s.precio || 0);
+      const recargo = enBquilla ? RECARGO_DOMICILIO : 0;
+      const totalEstimado = precioBase + recargo;
+      const anticipo30 = Math.round(precioBase * ANTICIPO_PCT);
+
+      const lineaValores = precioBase > 0
+        ? `<div style="margin-top:6px"><strong>Valor sesión:</strong> ${formatoCOP(precioBase)} · <strong>Anticipo 30%:</strong> ${formatoCOP(anticipo30)} · <strong>Total estimado:</strong> ${formatoCOP(totalEstimado)}</div>`
+        : "";
+      const tagSugerido = (ultimaFicha && ultimaFicha.servicio === s.nombre)
+        ? `<div style="margin-bottom:6px;color:var(--forest);font-weight:600">Servicio sugerido en tu encuesta</div>`
+        : "";
+
+      if (info) {
+        info.innerHTML = `
+          ${tagSugerido}
+          <strong>Atención:</strong> ${lugarTxt}<br>
+          <strong>Duración:</strong> ${s.min} min · <strong>Plan orientativo:</strong> ${s.sesiones} · <strong>Frecuencia:</strong> ${s.frecuencia}<br>
+          <span style="color:var(--muted)">${s.beneficios}</span>
+          ${lineaValores}
+          <div class="alerta" style="margin-top:8px">
+            <strong>Política de reserva:</strong>
+            <ul id="politica-reserva-lista" class="politica-lista"></ul>
+          </div>
+        `;
+        actualizarPoliticaEnVivo();
+      }
+      renderHorarios();
+    }
+
+    function analizarImagenPiel(imgEl) {
       try {
-        await fetch(CALENDAR_WEBHOOK, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ action: "reserva", ...record })
-        });
-        status.textContent = "Reserva registrada localmente y enviada al calendario.";
-      } catch (_) {
-        status.textContent = "Reserva guardada en historial local (sin conexión al webhook).";
+        const canvas = document.createElement("canvas");
+        const size = 96;
+        canvas.width = size; canvas.height = size;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return null;
+        ctx.drawImage(imgEl, 0, 0, size, size);
+        const data = ctx.getImageData(0, 0, size, size).data;
+        let sumLum = 0, sumRojez = 0, sumBrillo = 0;
+        const lumGrid = new Float32Array(size * size);
+        const n = size * size;
+        for (let i = 0, p = 0; i < data.length; i += 4, p++) {
+          const r = data[i], g = data[i + 1], b = data[i + 2];
+          const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+          lumGrid[p] = lum; sumLum += lum;
+          if (r > g + 16 && r > b + 20) sumRojez += (r - g) / 255;
+          if (lum > 215) sumBrillo += 1;
+        }
+        const lumAvg = sumLum / n;
+        let diffSum = 0;
+        for (let p = 0; p < n; p++) diffSum += Math.abs(lumGrid[p] - lumAvg);
+        const texturaIdx = diffSum / n;
+        const rojezPct = (sumRojez / n) * 100;
+        const brilloPct = (sumBrillo / n) * 100;
+        const hallazgos = [], necesidades = [];
+        if (lumAvg < 75) { hallazgos.push("Iluminación baja"); necesidades.push("Repetir foto con luz natural frontal."); }
+        else if (brilloPct > 16) { hallazgos.push("Brillo marcado"); necesidades.push("Control de sebo y equilibrio de barrera."); }
+        else hallazgos.push("Luminosidad equilibrada");
+        if (rojezPct > 10) { hallazgos.push("Tendencia a rojez"); necesidades.push("Calmar barrera y evitar ácidos agresivos al inicio."); }
+        else hallazgos.push("Sin rojez dominante");
+        if (texturaIdx > 32) { hallazgos.push("Relieve/textura marcada"); necesidades.push("Renovación controlada o estímulo de colágeno."); }
+        else { hallazgos.push("Textura uniforme"); necesidades.push("Hidratación y mantenimiento."); }
+        return { luminancia: Math.round(lumAvg), rojezPct: Number(rojezPct.toFixed(1)), brilloPct: Number(brilloPct.toFixed(1)), texturaIdx: Number(texturaIdx.toFixed(1)), hallazgos, necesidades };
+      } catch (_) { return null; }
+    }
+
+    function comprimirFotoParaEnvio(imgEl, nombreArchivo) {
+      const maxDim = 768;
+      let w = imgEl.naturalWidth || 768;
+      let h = imgEl.naturalHeight || 768;
+      if (w > h && w > maxDim) { h = Math.round((h * maxDim) / w); w = maxDim; }
+      else if (h >= w && h > maxDim) { w = Math.round((w * maxDim) / h); h = maxDim; }
+      const canvas = document.createElement("canvas");
+      canvas.width = w; canvas.height = h;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return null;
+      ctx.drawImage(imgEl, 0, 0, w, h);
+      const dataUrl = canvas.toDataURL("image/jpeg", 0.78);
+      return { dataUrl, base64: dataUrl.split(",")[1] || "", mime: "image/jpeg", nombre: nombreArchivo };
+    }
+
+    function verFoto(input) {
+      const file = input.files?.[0];
+      const img = document.getElementById("preview");
+      const label = document.getElementById("nombre-foto");
+      if (!file) return;
+      fotoActual = file;
+      fotoComprimida = null;
+      analisisFotoActual = null;
+      if (label) label.textContent = `Foto seleccionada: ${file.name} (preparando...)`;
+      if (img) {
+        const url = URL.createObjectURL(file);
+        img.onload = function () {
+          analisisFotoActual = analizarImagenPiel(img);
+          fotoComprimida = comprimirFotoParaEnvio(img, file.name);
+          if (label) {
+            label.textContent = analisisFotoActual
+              ? `Foto lista: ${file.name} · ${analisisFotoActual.hallazgos[0]}`
+              : `Foto lista: ${file.name}`;
+          }
+        };
+        img.src = url;
+        img.style.display = "block";
       }
     }
 
-    function getHistory() {
-      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); }
+    function construirFichaActual() {
+      const edad = document.getElementById("edad")?.value || "";
+      const obj = document.getElementById("objetivo")?.value || "";
+      const tieneFoto = Boolean(fotoActual);
+
+      if (esReductores(obj)) {
+        return {
+          tipo: "reductores",
+          objetivo: obj,
+          edad,
+          peso: document.getElementById("red-peso")?.value || "",
+          medidas: {
+            cintura: document.getElementById("red-cintura")?.value || "",
+            abdomen_alto: document.getElementById("red-abdomen-alto")?.value || "",
+            abdomen_bajo: document.getElementById("red-abdomen-bajo")?.value || "",
+            cadera: document.getElementById("red-cadera")?.value || "",
+            muslo_der: document.getElementById("red-muslo-der")?.value || "",
+            muslo_izq: document.getElementById("red-muslo-izq")?.value || "",
+            otras: (document.getElementById("red-otras-medidas")?.value || "").trim()
+          },
+          area: (document.getElementById("red-area")?.value || "").trim(),
+          enfermedad: document.getElementById("red-enfermedad")?.value || "",
+          detalleSalud: (document.getElementById("red-detalle-salud")?.value || "").trim(),
+          sens: document.getElementById("red-sensibilidad")?.value || "Baja",
+          tieneFoto,
+          fotoNombre: fotoActual?.name || "",
+          fotoDataUrl: fotoComprimida?.dataUrl || "",
+          analisisFoto: analisisFotoActual
+        };
+      }
+
+      return {
+        tipo: "facial",
+        objetivo: obj,
+        edad,
+        tipoPiel: document.getElementById("tipo-piel")?.value || "",
+        sens: document.getElementById("sensibilidad")?.value || "Baja",
+        previos: document.getElementById("tratamientos-previos")?.value || "",
+        detallePrevios: (document.getElementById("detalle-previos")?.value || "").trim(),
+        reciente: document.getElementById("reciente")?.value || "No",
+        condPiel: document.getElementById("condicion-piel")?.value || "Ninguna",
+        detalleCond: (document.getElementById("detalle-condicion")?.value || "").trim(),
+        dermatologo: document.getElementById("dermatologo")?.value || "No",
+        sol: document.getElementById("sol")?.value || "",
+        tieneFoto,
+        fotoNombre: fotoActual?.name || "",
+        fotoDataUrl: fotoComprimida?.dataUrl || "",
+        analisisFoto: analisisFotoActual
+      };
+    }
+
+    function calcularSugerenciaLocal(ficha) {
+      if (ficha.tipo === "reductores") {
+        return {
+          servicio_sugerido: "Masajes reductores",
+          motivo: `Sugerido para moldeamiento corporal localizado en ${ficha.area || "la zona indicada"}.`,
+          que_necesita_piel: ficha.analisisFoto?.necesidades || ["Activación circulatoria y drenaje progresivo."],
+          precauciones: ficha.enfermedad !== "Ninguna" ? [`Condición registrada: ${ficha.enfermedad}. Requiere validación previa.`] : []
+        };
+      }
+      const obj = ficha.objetivo;
+      let recomendacion = "Facial básica";
+      let motivo = "Ideal para limpieza suave, hidratación superficial y cuidado inicial.";
+      if (obj === "Poros tapados / puntos negros") { recomendacion = "Higiene facial profunda"; motivo = "Extracción controlada y desobstrucción de poros."; }
+      else if (obj === "Manchas / renovación") { recomendacion = "Peeling químico"; motivo = "Renovación celular y unificación del tono."; }
+      else if (obj === "Brillo para evento") { recomendacion = "Porcelanización facial"; motivo = "Luminosidad inmediata y textura uniforme."; }
+      else if (obj === "Textura / cicatrices leves") { recomendacion = "Micropunción con Dermapen"; motivo = "Estímulo de colágeno y mejora de textura."; }
+      else if (obj === "Hidratación profunda" || obj === "manchas_deshidratacion") { recomendacion = "Mesoterapia facial"; motivo = "Hidratación profunda y soporte de barrera."; }
+      else if (obj === "Rugosidad localizada") { recomendacion = "Pasta ácida"; motivo = "Renovación controlada en rugosidad puntual."; }
+
+      const rojezAlta = ficha.analisisFoto && ficha.analisisFoto.rojezPct > 12;
+      if ((ficha.sens === "Alta (se irrita fácil)" || rojezAlta) && (recomendacion === "Peeling químico" || recomendacion === "Pasta ácida")) {
+        recomendacion = "Facial básica";
+        motivo = "Por sensibilidad o rojez detectada, conviene iniciar con limpieza suave y calmante.";
+      }
+      const precauciones = [];
+      if (ficha.condPiel !== "Ninguna" || ficha.reciente === "Sí") {
+        precauciones.push(`Revisar antecedentes (${ficha.condPiel}${ficha.detalleCond ? `: ${ficha.detalleCond}` : ""}; reciente: ${ficha.reciente}).`);
+      }
+      return {
+        servicio_sugerido: recomendacion,
+        motivo,
+        que_necesita_piel: ficha.analisisFoto?.necesidades || ["Valoración presencial para definir activos."],
+        precauciones
+      };
+    }
+
+    async function analizarEncuesta(e) {
+      e.preventDefault();
+      if (!validarPaso1()) { irPaso(1); return; }
+      if (!validarPaso2()) { irPaso(2); return; }
+
+      const btn = document.getElementById("btn-analizar-ia");
+      const diag = document.getElementById("diag");
+      if (!diag) return;
+
+      const ficha = construirFichaActual();
+      let resultado = calcularSugerenciaLocal(ficha);
+
+      if (btn) { btn.disabled = true; btn.textContent = "Analizando..."; }
+      try {
+        if (CALENDAR_WEBHOOK) {
+          const resp = await fetch(CALENDAR_WEBHOOK, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({
+              action: "asesoria_ia",
+              ficha: { ...ficha, fotoDataUrl: undefined },
+              foto_base64: fotoComprimida?.base64 || "",
+              foto_mime: fotoComprimida?.mime || "",
+              catalogo: SERVICIOS
+            })
+          });
+          const data = await resp.json().catch(() => null);
+          const rec = data?.recomendacion;
+          if (data?.ok && rec?.servicio_sugerido) {
+            const existe = SERVICIOS.some(s => s.nombre === rec.servicio_sugerido);
+            resultado = {
+              servicio_sugerido: existe ? rec.servicio_sugerido : resultado.servicio_sugerido,
+              motivo: rec.motivo || resultado.motivo,
+              que_necesita_piel: Array.isArray(rec.que_necesita_piel) ? rec.que_necesita_piel : [rec.que_necesita_piel].filter(Boolean),
+              precauciones: Array.isArray(rec.precauciones) ? rec.precauciones : [rec.precauciones].filter(Boolean)
+            };
+          }
+        }
+      } catch (_) {}
+      finally {
+        if (btn) { btn.disabled = false; btn.textContent = "Analizar y generar ficha"; }
+      }
+
+      const srv = SERVICIOS.find(x => x.nombre === resultado.servicio_sugerido) || SERVICIOS[0];
+      ultimaFicha = { ...ficha, servicio: srv.nombre, motivo: resultado.motivo };
+
+      const alerta = resultado.precauciones.length
+        ? `<div class="alerta"><strong>Atención:</strong> ${resultado.precauciones.join(" ")}</div>`
+        : "";
+
+      const fotoHtml = ficha.fotoDataUrl
+        ? `<div class="protocolo-box">
+             <strong>Foto enviada (${ficha.fotoNombre}):</strong>
+             <img src="${ficha.fotoDataUrl}" class="encuesta-foto" alt="Foto valorada" />
+           </div>`
+        : "";
+
+      const resumenFicha = ficha.tipo === "reductores"
+        ? `<div><strong>Área:</strong> ${ficha.area} · <strong>Peso:</strong> ${ficha.peso} kg · <strong>Sensibilidad:</strong> ${ficha.sens}</div>
+           <div><strong>Condición:</strong> ${ficha.enfermedad}${ficha.detalleSalud ? ` — ${ficha.detalleSalud}` : ""}</div>`
+        : `<div><strong>Perfil:</strong> ${ficha.tipoPiel} · Sensibilidad ${ficha.sens}</div>
+           <div><strong>Antecedentes:</strong> ${ficha.previos}${ficha.detallePrevios ? ` (${ficha.detallePrevios})` : ""}</div>
+           <div><strong>Condición:</strong> ${ficha.condPiel}${ficha.detalleCond ? ` — ${ficha.detalleCond}` : ""}</div>`;
+
+      diag.innerHTML = `
+        <div style="font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted)">Sugerencia orientativa · Identiva</div>
+        <div class="diag-hero">${srv.nombre} (${srv.min} min)</div>
+        <div style="color:var(--muted);margin-top:4px">${resultado.motivo}</div>
+        <div class="protocolo-box">
+          ${resumenFicha}
+          <div><strong>Foto adjunta:</strong> ${ficha.tieneFoto ? ficha.fotoNombre : "No"}</div>
+          <div><strong>Qué necesita tu piel / zona:</strong></div>
+          <ul class="politica-lista">${resultado.que_necesita_piel.map(x => `<li>${x}</li>`).join("")}</ul>
+          <div style="margin-top:8px"><strong>Plan orientativo:</strong> ${srv.sesiones} · <strong>Frecuencia:</strong> ${srv.frecuencia}</div>
+        </div>
+        ${fotoHtml}
+        ${alerta}
+        <div class="alerta">
+          <strong>Al agendar:</strong>
+          <ul class="politica-lista">
+            <li>Para confirmar tu cita y reservar tu espacio, te solicitamos el abono del 30% del valor de la sesión una vez agendada.</li>
+            <li>Este anticipo no es reembolsable, ya que el horario se habilita exclusivamente para ti.</li>
+            <li>Una vez registrada tu solicitud, te llegará un mensaje a WhatsApp con la confirmación de tu cita y los medios de pago; por ese mismo canal podrás resolver cualquier duda o consulta que tengas.</li>
+          </ul>
+        </div>
+        <button type="button" class="primary" style="width:100%;margin-top:12px" onclick="irDirecto('${srv.nombre.replace(/'/g, "\\'")}')">Agendar ${srv.nombre}</button>
+      `;
+      diag.style.display = "block";
+    }
+
+    function obtenerReservas() {
+      try { return JSON.parse(localStorage.getItem("identiva_reservas") || "[]"); }
       catch (_) { return []; }
     }
 
-    function unlockHistory() {
-      const val = document.getElementById("hist-pass").value;
-      const msg = document.getElementById("hist-auth-msg");
-      if (val === HISTORY_PASS) {
-        historyUnlocked = true;
-        msg.textContent = "Acceso concedido: ya puedes alternar Pendiente / Pagado.";
-      } else {
-        historyUnlocked = false;
-        msg.textContent = "Contraseña incorrecta.";
-      }
-      renderHistory();
-    }
+    function tieneCruceLocalConBuffer(dia, horaCandidata, durMin) {
+      const reservas = obtenerReservas().filter(r => r.dia === dia && r.hora);
+      const candStart = parseMinutos(horaCandidata);
+      const candEnd = candStart + durMin;
 
-    function togglePaid(id) {
-      if (!historyUnlocked) return;
-      const list = getHistory().map((item) => {
-        if (item.id === id) {
-          item.estadoAbono = item.estadoAbono === "Pagado" ? "Pendiente" : "Pagado";
-        }
-        return item;
+      return reservas.some(r => {
+        const evStart = parseMinutos(normHora(r.hora));
+        const evEnd = evStart + Number(r.duracion || 60);
+        return (evStart - BUFFER_MIN) < candEnd && (evEnd + BUFFER_MIN) > candStart;
       });
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
-      renderHistory();
     }
 
-    function openModal(src) {
-      document.getElementById("modal-img").src = src;
-      document.getElementById("photo-modal").classList.remove("hidden");
+    function pintarSubEscalas(horaBase, dia, durMin) {
+      const wrap = document.getElementById("sub-horarios-wrap");
+      const cont = document.getElementById("sub-horarios");
+      const lbl = document.getElementById("sub-horarios-label");
+      if (!wrap || !cont) return;
+
+      const hh = horaBase.slice(0, 2);
+      const escalas = [`${hh}:00`, `${hh}:15`, `${hh}:30`, `${hh}:45`].filter(h => parseMinutos(h) <= 20 * 60);
+
+      const disponibles = escalas.filter(h => {
+        const okBackend = slotsDisponiblesBackend.size === 0 ? true : slotsDisponiblesBackend.has(h);
+        return okBackend && !esHoraPasada(dia, h) && !tieneCruceLocalConBuffer(dia, h, durMin);
+      });
+
+      cont.replaceChildren();
+      if (!disponibles.length) { wrap.style.display = "none"; return; }
+      if (lbl) lbl.textContent = `Horas disponibles (${horaBase}):`;
+      const frag = document.createDocumentFragment();
+      disponibles.forEach(h => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.textContent = h;
+        if (horaElegida === h) b.classList.add("active");
+        b.onclick = () => {
+          horaElegida = h;
+          cont.querySelectorAll("button").forEach(btn => btn.classList.remove("active"));
+          b.classList.add("active");
+        };
+        frag.appendChild(b);
+      });
+      cont.replaceChildren(frag);
+      wrap.style.display = "block";
     }
 
-    function closeModal() {
-      document.getElementById("photo-modal").classList.add("hidden");
+    async function renderHorarios() {
+      const seq = ++renderSeq;
+      const cont = document.getElementById("horarios");
+      const subWrap = document.getElementById("sub-horarios-wrap");
+      const msgAgenda = document.getElementById("msg-agenda");
+      const dia = document.getElementById("dia")?.value || "";
+      const s = SERVICIOS.find(x => x.nombre === sel?.value) || SERVICIOS[0];
+
+      horaElegida = ""; horaBaseElegida = ""; slotsDisponiblesBackend = new Set();
+      if (subWrap) subWrap.style.display = "none";
+      if (!cont) return;
+
+      cont.replaceChildren();
+      if (!dia || esFechaPasada(dia)) {
+        if (dia && msgAgenda) { msgAgenda.className = "msg error"; msgAgenda.textContent = "No puedes agendar en fechas pasadas."; }
+        return;
+      }
+      if (msgAgenda && msgAgenda.classList.contains("error")) msgAgenda.textContent = "";
+
+      if (CALENDAR_WEBHOOK) {
+        try {
+          const r = await fetch(`${CALENDAR_WEBHOOK}?action=availability&date=${encodeURIComponent(dia)}&duration=${s.min}`, { cache: "no-store" });
+          const d = await r.json();
+          if (seq !== renderSeq) return;
+          if (d && Array.isArray(d.slots)) slotsDisponiblesBackend = new Set(d.slots.map(normHora).filter(Boolean));
+        } catch (_) { if (seq !== renderSeq) return; }
+      }
+
+      const horasBase = ["08:00", "09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00", "20:00"];
+      const frag = document.createDocumentFragment();
+
+      horasBase.forEach(hb => {
+        const hh = hb.slice(0, 2);
+        const escalas = [`${hh}:00`, `${hh}:15`, `${hh}:30`, `${hh}:45`].filter(h => parseMinutos(h) <= 20 * 60);
+        const hayAlguna = escalas.some(h => {
+          const okBackend = slotsDisponiblesBackend.size === 0 ? true : slotsDisponiblesBackend.has(h);
+          return okBackend && !esHoraPasada(dia, h) && !tieneCruceLocalConBuffer(dia, h, s.min);
+        });
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = hayAlguna ? hb : `${hb} (Ocupado)`;
+        btn.disabled = !hayAlguna;
+        btn.onclick = () => {
+          horaBaseElegida = hb; horaElegida = "";
+          cont.querySelectorAll("button").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          pintarSubEscalas(hb, dia, s.min);
+        };
+        frag.appendChild(btn);
+      });
+
+      cont.replaceChildren(frag);
     }
 
-    function renderHistory() {
-      const wrap = document.getElementById("history-list");
-      const list = getHistory();
-      if (!list.length) {
-        wrap.innerHTML = `<p class="muted">No hay reservas guardadas en este dispositivo.</p>`;
+    async function guardarCita() {
+      const msg = document.getElementById("msg-agenda");
+      const servicio = sel?.value || SERVICIOS[0].nombre;
+      const s = SERVICIOS.find(x => x.nombre === servicio) || SERVICIOS[0];
+      const dia = document.getElementById("dia")?.value || "";
+      const nombre = (document.getElementById("nombre")?.value || "").trim();
+      const celular = (document.getElementById("celular")?.value || "").replace(/\D/g, "");
+      const modalidad = document.getElementById("modalidad-agenda")?.value || "sede";
+      const ciudadDom = document.getElementById("ciudad-domicilio")?.value || "Barranquilla";
+      const direccion = (document.getElementById("direccion-domicilio")?.value || "").trim();
+
+      if (msg) msg.className = "msg error";
+      if (!dia) { if (msg) msg.textContent = "Selecciona un día."; return; }
+      if (esHoraPasada(dia, horaElegida || "00:00")) { if (msg) msg.textContent = "No puedes agendar en una fecha u hora que ya pasó."; return; }
+      if (!horaElegida) { if (msg) msg.textContent = "Selecciona una hora y su escala disponible."; return; }
+      if (esHoraPasada(dia, horaElegida)) { if (msg) msg.textContent = "Esa hora ya pasó en Barranquilla."; return; }
+      if (!nombre) { if (msg) msg.textContent = "Escribe tu nombre completo."; return; }
+      if (celular.length < 7) { if (msg) msg.textContent = "Ingresa un número de celular válido."; return; }
+      if (modalidad === "domicilio" && direccion.length < 6) {
+        if (msg) msg.textContent = "Ingresa la dirección completa para la atención a domicilio.";
         return;
       }
 
-      wrap.innerHTML = list.map((item) => {
-        const isPaid = item.estadoAbono === "Pagado";
-        const meta = item.surveyMeta;
+      const btn = document.getElementById("btn-confirmar-reserva");
+      if (btn) { btn.disabled = true; btn.textContent = "Confirmando..."; }
+
+      const esDom = modalidad === "domicilio";
+      const enBquilla = esDom && ciudadDom === "Barranquilla";
+      const precioBase = Number(s.precio || 0);
+      const recargoDom = enBquilla ? RECARGO_DOMICILIO : 0;
+      const anticipo30 = Math.round(precioBase * ANTICIPO_PCT);
+
+      const payload = {
+        servicio, duracion: s.min, precio_sesion: precioBase, anticipo_30: anticipo30,
+        anticipo_no_reembolsable: true, estado_anticipo: "Pendiente de pago",
+        observacion_pago: "Pendiente de pago del anticipo del 30% (no reembolsable); confirmar medios de pago por WhatsApp. Solo administración puede marcarlo como Pagado.",
+        modalidad, ciudad_domicilio: esDom ? ciudadDom : "Barranquilla",
+        recargo_domicilio: recargoDom, recargo_sujeto_a_direccion: esDom && !enBquilla,
+        direccion: esDom ? direccion : "Cabina · Caribe Verde, Conjunto Bonavento",
+        dia, hora: horaElegida, nombre, telefono: celular,
+        hizo_encuesta: Boolean(ultimaFicha),
+        ficha: ultimaFicha,
+        politica_reserva: obtenerTextoPoliticaReserva(),
+        creado: new Date().toISOString()
+      };
+
+      try {
+        if (CALENDAR_WEBHOOK) {
+          const r = await fetch(CALENDAR_WEBHOOK, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ ...payload, ficha: ultimaFicha ? { ...ultimaFicha, fotoDataUrl: undefined } : null })
+          });
+          const d = await r.json().catch(() => ({ ok: true }));
+          if (d && d.ok === false) {
+            if (msg) msg.textContent = d.error || "No se pudo registrar la cita.";
+            return;
+          }
+        }
+
+        const lista = obtenerReservas();
+        lista.unshift(payload);
+        try { localStorage.setItem("identiva_reservas", JSON.stringify(lista)); }
+        catch (_) {
+          const sinFoto = lista.map(x => ({ ...x, ficha: x.ficha ? { ...x.ficha, fotoDataUrl: "" } : null }));
+          localStorage.setItem("identiva_reservas", JSON.stringify(sinFoto));
+        }
+        if (msg) {
+          msg.className = "msg";
+          msg.textContent = `Reserva confirmada para ${nombre} · ${servicio} (${dia} · ${horaElegida}). Lugar: ${payload.direccion}. Te llegará un mensaje a WhatsApp con la confirmación y los medios de pago; por ese mismo medio puedes consultar tus dudas.`;
+        }
+        renderHorarios();
+      } catch (_) {
+        if (msg) msg.textContent = "Error de conexión al confirmar la reserva.";
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = "Confirmar reserva"; }
+      }
+    }
+
+    function alternarPagoReserva(idx) {
+      const lista = obtenerReservas();
+      if (!lista[idx]) return;
+      const esPagado = lista[idx].estado_anticipo === "Pagado";
+      lista[idx].estado_anticipo = esPagado ? "Pendiente de pago" : "Pagado";
+      lista[idx].observacion_pago = esPagado
+        ? "Pendiente de pago del anticipo del 30% (no reembolsable); confirmar medios de pago por WhatsApp."
+        : "Anticipo del 30% pagado (no reembolsable) — actualizado por administración.";
+      localStorage.setItem("identiva_reservas", JSON.stringify(lista));
+      renderReservas();
+    }
+
+    function toggleDetalleReserva(idx) {
+      reservaAbiertaIdx = reservaAbiertaIdx === idx ? null : idx;
+      renderReservas();
+    }
+
+    function renderDetalleEncuesta(f) {
+      if (!f) {
+        return `<div class="encuesta-detalle" style="color:var(--muted)">Esta reserva se agendó de forma directa (sin encuesta previa).</div>`;
+      }
+      const fotoHtml = f.fotoDataUrl
+        ? `<div style="margin-top:6px"><strong>Foto (${f.fotoNombre || "adjunta"}):</strong><br><img src="${f.fotoDataUrl}" class="encuesta-foto" alt="Foto de encuesta" /></div>`
+        : `<div><strong>Foto:</strong> ${f.tieneFoto ? (f.fotoNombre || "Adjunta") : "No"}</div>`;
+
+      if (f.tipo === "reductores") {
         return `
-          <div class="service-item">
-            <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;">
-              <strong>${item.cliente}</strong>
-              <span class="badge ${isPaid ? "ok" : "warn"}">${item.estadoAbono}</span>
+          <div class="encuesta-detalle">
+            <strong>Encuesta registrada (Reductores):</strong><br>
+            Edad: ${f.edad || "—"} · Peso: ${f.peso || "—"} kg · Sensibilidad: ${f.sens || "—"}<br>
+            Área: ${f.area || "—"}<br>
+            Condición: ${f.enfermedad || "—"}${f.detalleSalud ? ` (${f.detalleSalud})` : ""}<br>
+            Sugerencia: <strong>${f.servicio || "—"}</strong>
+            ${fotoHtml}
+          </div>
+        `;
+      }
+      return `
+        <div class="encuesta-detalle">
+          <strong>Encuesta registrada (Facial):</strong><br>
+          Edad: ${f.edad || "—"} · Tipo de piel: ${f.tipoPiel || "—"} · Sensibilidad: ${f.sens || "—"}<br>
+          Objetivo: ${f.objetivo || "—"} · Sugerencia: <strong>${f.servicio || "—"}</strong><br>
+          Antecedentes: ${f.previos || "—"}${f.detallePrevios ? ` (${f.detallePrevios})` : ""} · Reciente: ${f.reciente || "No"}<br>
+          Condición: ${f.condPiel || "—"}${f.detalleCond ? ` (${f.detalleCond})` : ""}
+          ${fotoHtml}
+        </div>
+      `;
+    }
+
+    function renderReservas() {
+      const cont = document.getElementById("lista-reservas");
+      if (!cont) return;
+      const lista = obtenerReservas();
+      if (!lista.length) {
+        cont.innerHTML = `<div class="cita-card" style="color:var(--muted)">No hay reservas guardadas en este dispositivo.</div>`;
+        return;
+      }
+      cont.innerHTML = lista.map((r, idx) => {
+        const esDom = r.modalidad === "domicilio";
+        const modTxt = !esDom ? "Cabina · Bonavento" : r.recargo_sujeto_a_direccion ? "Domicilio (sujeto a dirección)" : `Domicilio Barranquilla (+${formatoCOP(r.recargo_domicilio || RECARGO_DOMICILIO)})`;
+        const esPagado = r.estado_anticipo === "Pagado";
+        const hizoEncuesta = Boolean(r.ficha);
+        const abierta = reservaAbiertaIdx === idx;
+        return `
+          <div class="cita-card clickable" onclick="toggleDetalleReserva(${idx})">
+            <div class="srv-top">
+              <strong>${r.servicio}</strong> · ${r.dia} (${r.hora})
+              <span class="srv-badge ${hizoEncuesta ? "" : "directa"}">${hizoEncuesta ? "Con encuesta" : "Sin encuesta"}</span>
             </div>
-            <div class="muted" style="margin-top:4px;">${item.servicio} · ${item.fecha} ${item.hora} · ${item.modalidad}</div>
-            <div class="muted">WhatsApp: ${item.whatsapp} · Abono 30%: ${formatCOP(item.abono30)}</div>
-            ${item.modalidad === "domicilio" ? `<div class="muted">Dirección: ${item.ciudad} - ${item.direccion}</div>` : ""}
-            ${historyUnlocked ? `<button class="secondary small" style="margin-top:8px;" onclick="togglePaid('${item.id}')">Marcar como ${isPaid ? "Pendiente" : "Pagado"}</button>` : ""}
-            ${meta ? `
-              <details style="margin-top:10px;">
-                <summary class="muted" style="cursor:pointer;">Ver encuesta / IA (${meta.source})</summary>
-                <div style="margin-top:8px;">
-                  <div><strong>Sugerido:</strong> ${meta.recomendacion?.servicio || ""}</div>
-                  <div class="muted">${meta.recomendacion?.motivo || ""}</div>
-                  ${meta.photo ? `<img src="${meta.photo}" class="thumb" style="margin-top:8px;" onclick="openModal('${meta.photo}')" alt="Foto de encuesta" />` : ""}
-                </div>
-              </details>
-            ` : ""}
+            <div style="margin-top:4px">Modalidad: ${modTxt}</div>
+            ${r.direccion ? `Lugar: ${r.direccion}<br>` : ""}
+            Observación pago: <strong>${r.estado_anticipo || "Pendiente de pago"}</strong> — ${r.observacion_pago || "Anticipo del 30% no reembolsable."}<br>
+            Cliente: ${r.nombre} · Celular: ${r.telefono || "—"}<br>
+            <div class="srv-footer" onclick="event.stopPropagation()">
+              <button type="button" class="mini ghost" onclick="toggleDetalleReserva(${idx})">${abierta ? "Ocultar encuesta" : "Ver encuesta"}</button>
+              <button type="button" class="mini ghost" onclick="alternarPagoReserva(${idx})">Marcar como ${esPagado ? "Pendiente de pago" : "Pagado"}</button>
+            </div>
+            ${abierta ? renderDetalleEncuesta(r.ficha) : ""}
           </div>
         `;
       }).join("");
     }
 
-    initServices();
-    populateSlots();
+    function exportarJSON() {
+      const pre = document.getElementById("json-out");
+      if (!pre) return;
+      pre.textContent = JSON.stringify(obtenerReservas(), null, 2);
+      pre.style.display = pre.style.display === "block" ? "none" : "block";
+    }
+
+    function borrarReservas() {
+      if (!confirm("¿Borrar el historial local de reservas?")) return;
+      localStorage.removeItem("identiva_reservas");
+      reservaAbiertaIdx = null;
+      renderReservas();
+      const pre = document.getElementById("json-out");
+      if (pre) pre.style.display = "none";
+    }
   </script>
 </body>
 </html>
