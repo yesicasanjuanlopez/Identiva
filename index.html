@@ -105,6 +105,8 @@
     .step-actions { display: flex; gap: 10px; margin-top: 16px; }
     .step-actions button { flex: 1; }
 
+    .media-actions { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 6px; }
+    .media-status { margin-top: 8px; font-size: 12px; color: var(--muted); }
     .preview { margin-top: 10px; max-height: 200px; width: 100%; object-fit: cover; border-radius: 14px; display: none; border: 1px solid var(--line); }
 
     .diag {
@@ -147,6 +149,7 @@
       line-height: 1.5;
     }
     .srv-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .srv-price { font-weight: 700; color: var(--forest); font-size: 14px; margin-top: 4px; }
     .srv-badge {
       font-size: 11px;
       padding: 3px 9px;
@@ -176,7 +179,7 @@
 
     @media (max-width: 500px) {
       .box { padding: 22px 16px; border-radius: 20px; }
-      .grid-2 { grid-template-columns: 1fr; }
+      .grid-2, .media-actions { grid-template-columns: 1fr; }
       .horarios { grid-template-columns: repeat(2, 1fr); }
     }
   </style>
@@ -284,13 +287,16 @@
                 <label class="q-label" for="reciente" style="margin-top:12px">¿Procedimientos en las últimas 2 semanas?</label>
                 <select id="reciente"><option>No</option><option>Sí</option></select>
 
-                <label class="q-label" for="condicion-piel" style="margin-top:12px">¿Condición que altere tu piel?</label>
-                <select id="condicion-piel">
-                  <option>Ninguna</option>
-                  <option>Sí, tengo una condición o alergia</option>
+                <label class="q-label" for="condicion-piel" style="margin-top:12px">¿Condición o enfermedad que altere tu piel? *</label>
+                <select id="condicion-piel" onchange="alCambiarCondicionFacial()">
+                  <option value="">Selecciona (obligatorio)...</option>
+                  <option value="Ninguna">Ninguna</option>
+                  <option value="Sí, tengo una condición o alergia">Sí, tengo una condición o alergia</option>
                 </select>
 
-                <label class="q-label" for="detalle-condicion" style="margin-top:12px">Especifica condición, alergias o medicamentos</label>
+                <label id="lbl-detalle-condicion" class="q-label" for="detalle-condicion" style="margin-top:12px">
+                  Especifica enfermedad, alergias o medicamentos
+                </label>
                 <textarea id="detalle-condicion" placeholder="Ej: Rosácea leve, alergia a fragancias, retinoides..."></textarea>
 
                 <div class="grid-2" style="margin-top:12px">
@@ -310,7 +316,7 @@
               </div>
 
               <div id="ficha-reductores" style="display:none">
-                <label class="q-label" for="red-peso">Peso actual (kg)</label>
+                <label class="q-label" for="red-peso">Peso actual (kg) *</label>
                 <input id="red-peso" type="number" step="0.1" min="35" max="250" placeholder="Ej: 62.5" />
 
                 <div class="q-label" style="margin-top:14px">Medidas corporales (cm, opcionales)</div>
@@ -325,12 +331,12 @@
                 <label class="q-hint" for="red-otras-medidas" style="margin-top:8px">Otras medidas / notas</label>
                 <input id="red-otras-medidas" placeholder="Ej: Brazos 29 cm, espalda baja..." />
 
-                <label class="q-label" for="red-area" style="margin-top:14px">¿Qué área deseas moldear?</label>
+                <label class="q-label" for="red-area" style="margin-top:14px">¿Qué área deseas moldear? *</label>
                 <textarea id="red-area" placeholder="Escribe libremente la zona (ej: abdomen bajo, cintura, espalda baja, muslos)..."></textarea>
 
-                <label class="q-label" for="red-enfermedad" style="margin-top:12px">Enfermedad o condición de salud</label>
-                <select id="red-enfermedad">
-                  <option value="">Selecciona...</option>
+                <label class="q-label" for="red-enfermedad" style="margin-top:12px">Enfermedad o condición de salud *</label>
+                <select id="red-enfermedad" onchange="alCambiarEnfermedadReductores()">
+                  <option value="">Selecciona (obligatorio)...</option>
                   <option>Ninguna</option>
                   <option>Circulatorias / várices</option>
                   <option>Hipertensión / presión alta</option>
@@ -340,7 +346,9 @@
                   <option>Otra condición médica</option>
                 </select>
 
-                <label class="q-label" for="red-detalle-salud" style="margin-top:12px">Detalles, medicación o cirugías recientes</label>
+                <label id="lbl-red-detalle" class="q-label" for="red-detalle-salud" style="margin-top:12px">
+                  Detalles, medicación o cirugías recientes
+                </label>
                 <textarea id="red-detalle-salud" placeholder="Ej: Tomo antihipertensivos, cesárea hace 8 meses..."></textarea>
 
                 <label class="q-label" for="red-sensibilidad" style="margin-top:12px">Sensibilidad al masaje / presión</label>
@@ -359,8 +367,18 @@
           <!-- Paso 3 -->
           <div id="step-3" class="step">
             <div class="q-card">
-              <label id="lbl-foto" class="q-label" for="foto">3. Valoración visual · Foto de la zona</label>
-              <input id="foto" type="file" accept="image/*" capture="environment" onchange="verFoto(this)" />
+              <label id="lbl-foto" class="q-label">3. Valoración visual · Foto de la zona</label>
+              <div class="q-hint">Puedes tomar una foto con la cámara o subir una imagen desde tu galería/archivos.</div>
+
+              <div class="media-actions">
+                <button type="button" class="primary" onclick="document.getElementById('foto-camara').click()">Tomar foto (Cámara)</button>
+                <button type="button" onclick="document.getElementById('foto-galeria').click()">Subir desde galería</button>
+              </div>
+
+              <input id="foto-camara" type="file" accept="image/*" capture="environment" style="display:none" onchange="verFoto(this, 'Cámara')" />
+              <input id="foto-galeria" type="file" accept="image/*" style="display:none" onchange="verFoto(this, 'Galería/Archivo')" />
+
+              <div id="media-status" class="media-status">Sin foto seleccionada aún.</div>
               <img id="preview" class="preview" alt="Vista previa" />
             </div>
 
@@ -429,7 +447,7 @@
 
       <div class="admin-foot">
         <button type="button" class="admin-link" onclick="abrirReservasConClave()">Ver reservas guardadas</button>
-        <span class="build-tag">v2026.12 · Identiva</span>
+        <span class="build-tag">v2026.12.3 · Identiva</span>
       </div>
     </div>
   </div>
@@ -439,21 +457,21 @@
     const CLAVE_PANEL = "identiva2026";
 
     const SERVICIOS = [
-      { nombre: "Facial básica", min: 60, sesiones: "1 a 3 sesiones (mantenimiento)", frecuencia: "Cada 3–4 semanas", beneficios: "Limpieza suave, hidratación superficial y descanso para pieles sensibles o primerizas." },
-      { nombre: "Higiene facial profunda", min: 90, sesiones: "3 a 6 sesiones", frecuencia: "Cada 4–6 semanas", beneficios: "Extracción controlada, desobstrucción de poros, reducción de puntos negros y mejor textura." },
-      { nombre: "Micropunción con Dermapen", min: 60, sesiones: "3 a 6 sesiones", frecuencia: "Cada 3–4 semanas", beneficios: "Estimula colágeno, mejora cicatrices leves, poros dilatados y firmeza cutánea." },
-      { nombre: "Porcelanización facial", min: 60, sesiones: "1 a 3 sesiones (o pre-evento)", frecuencia: "Cada 2–4 semanas", beneficios: "Efecto luminoso inmediato, uniformidad visual y piel más lisa para eventos." },
-      { nombre: "Peeling químico", min: 45, sesiones: "3 a 5 sesiones", frecuencia: "Cada 3–4 semanas", beneficios: "Renovación celular, atenúa manchas superficiales, tono irregular y líneas finas." },
-      { nombre: "Pasta ácida", min: 45, sesiones: "2 a 4 sesiones", frecuencia: "Cada 3–4 semanas", beneficios: "Suaviza rugosidad localizada y aporta renovación controlada en zonas específicas." },
-      { nombre: "Mesoterapia facial", min: 45, sesiones: "4 a 6 sesiones", frecuencia: "Cada 2–3 semanas", beneficios: "Hidratación profunda, revitalización y soporte de barrera (ideal antes de despigmentar)." },
-      { nombre: "Plasma rico en plaquetas", min: 60, sesiones: "3 a 4 sesiones (según valoración)", frecuencia: "Cada 4–6 semanas", beneficios: "Bioestimulación regenerativa, mejora de luminosidad, textura y firmeza. Requiere validación médica previa." },
-      { nombre: "Masajes reductores", min: 60, sesiones: "6 a 12 sesiones", frecuencia: "2–3 veces por semana", beneficios: "Apoyo en moldeamiento localizado, activación circulatoria, drenaje y mejora de la textura cutánea." },
-      { nombre: "Masajes relajantes", min: 60, sesiones: "1 a 4 sesiones (o continuo)", frecuencia: "Cada 1–2 semanas o mensual", beneficios: "Reduce tensión muscular, estrés acumulado y mejora la sensación de bienestar." },
-      { nombre: "Cejas con y sin pigmentación", min: 45, sesiones: "1 sesión (retoque según diseño)", frecuencia: "Cada 3–5 semanas", beneficios: "Definición, marco facial armónico y mayor densidad visual." },
-      { nombre: "Pestañas punto", min: 60, sesiones: "1 sesión", frecuencia: "Cada 2–3 semanas", beneficios: "Realce inmediato de la mirada y volumen modular sin carga permanente." },
-      { nombre: "Epilación de bozo", min: 15, sesiones: "Según crecimiento (mantenimiento)", frecuencia: "Cada 2–3 semanas", beneficios: "Retiro rápido del vello facial superior con acabado limpio." },
-      { nombre: "Epilación de axilas", min: 30, sesiones: "Según crecimiento (mantenimiento)", frecuencia: "Cada 3–4 semanas", beneficios: "Piel más limpia y menor sensación de acumulación frente al rasurado." },
-      { nombre: "Epilación de piernas", min: 45, sesiones: "Según crecimiento (mantenimiento)", frecuencia: "Cada 3–4 semanas", beneficios: "Suavidad prolongada y acabado uniforme en la zona." }
+      { nombre: "Facial básica", min: 60, precio: "$70.000", sesiones: "1 a 3 sesiones (mantenimiento)", frecuencia: "Cada 3–4 semanas", beneficios: "Limpieza suave, hidratación superficial y descanso para pieles sensibles o primerizas." },
+      { nombre: "Higiene facial profunda", min: 90, precio: "$100.000", sesiones: "3 a 6 sesiones", frecuencia: "Cada 4–6 semanas", beneficios: "Extracción controlada, desobstrucción de poros, reducción de puntos negros y mejor textura." },
+      { nombre: "Micropunción con Dermapen", min: 60, precio: "$135.000", sesiones: "3 a 6 sesiones", frecuencia: "Cada 3–4 semanas", beneficios: "Estimula colágeno, mejora cicatrices leves, poros dilatados y firmeza cutánea." },
+      { nombre: "Porcelanización facial", min: 60, precio: "$110.000", sesiones: "1 a 3 sesiones (o pre-evento)", frecuencia: "Cada 2–4 semanas", beneficios: "Efecto luminoso inmediato, uniformidad visual y piel más lisa para eventos." },
+      { nombre: "Peeling químico", min: 45, precio: "$115.000", sesiones: "3 a 5 sesiones", frecuencia: "Cada 3–4 semanas", beneficios: "Renovación celular, atenúa manchas superficiales, tono irregular y líneas finas." },
+      { nombre: "Pasta ácida", min: 45, precio: "$90.000", sesiones: "2 a 4 sesiones", frecuencia: "Cada 3–4 semanas", beneficios: "Suaviza rugosidad localizada y aporta renovación controlada en zonas específicas." },
+      { nombre: "Mesoterapia facial", min: 45, precio: "$125.000 (Paquete x4: $450.000)", sesiones: "4 a 6 sesiones", frecuencia: "Cada 2–3 semanas", beneficios: "Hidratación profunda, revitalización y soporte de barrera (ideal antes de despigmentar)." },
+      { nombre: "Plasma rico en plaquetas", min: 60, precio: "$160.000", sesiones: "3 a 4 sesiones (según valoración)", frecuencia: "Cada 4–6 semanas", beneficios: "Bioestimulación regenerativa, mejora de luminosidad, textura y firmeza. Requiere validación médica previa." },
+      { nombre: "Masajes reductores", min: 60, precio: "$65.000 (x6: $350.000 · x10: $550.000)", sesiones: "6 a 12 sesiones", frecuencia: "2–3 veces por semana", beneficios: "Apoyo en moldeamiento localizado, activación circulatoria, drenaje y mejora de la textura cutánea." },
+      { nombre: "Masajes relajantes", min: 60, precio: "$75.000", sesiones: "1 a 4 sesiones (o continuo)", frecuencia: "Cada 1–2 semanas o mensual", beneficios: "Reduce tensión muscular, estrés acumulado y mejora la sensación de bienestar." },
+      { nombre: "Cejas con y sin pigmentación", min: 45, precio: "$20.000", sesiones: "1 sesión (retoque según diseño)", frecuencia: "Cada 3–5 semanas", beneficios: "Definición, marco facial armónico y mayor densidad visual." },
+      { nombre: "Pestañas punto", min: 60, precio: "$18.000", sesiones: "1 sesión", frecuencia: "Cada 2–3 semanas", beneficios: "Realce inmediato de la mirada y volumen modular sin carga permanente." },
+      { nombre: "Epilación de bozo", min: 15, precio: "$5.000", sesiones: "Según crecimiento (mantenimiento)", frecuencia: "Cada 2–3 semanas", beneficios: "Retiro rápido del vello facial superior con acabado limpio." },
+      { nombre: "Epilación de axilas", min: 30, precio: "$15.000", sesiones: "Según crecimiento (mantenimiento)", frecuencia: "Cada 3–4 semanas", beneficios: "Piel más limpia y menor sensación de acumulación frente al rasurado." },
+      { nombre: "Epilación de piernas", min: 45, precio: "$40.000 media / $60.000 completa", sesiones: "Según crecimiento (mantenimiento)", frecuencia: "Cada 3–4 semanas", beneficios: "Suavidad prolongada y acabado uniforme en la zona." }
     ];
 
     const CON_ENCUESTA = new Set([
@@ -466,12 +484,13 @@
     let horaElegida = "";
     let ultimaFicha = null;
     let filtroActual = "todos";
+    let fotoMeta = { archivo: null, origen: "" };
 
     const sel = document.getElementById("servicio-agenda");
     SERVICIOS.forEach(s => {
       const opt = document.createElement("option");
       opt.value = s.nombre;
-      opt.textContent = `${s.nombre} (${s.min} min)`;
+      opt.textContent = `${s.nombre} — ${s.precio} (${s.min} min)`;
       sel.appendChild(opt);
     });
 
@@ -494,7 +513,10 @@
         card.className = "srv-card";
         card.innerHTML = `
           <div class="srv-top">
-            <strong>${s.nombre}</strong>
+            <div>
+              <strong>${s.nombre}</strong>
+              <div class="srv-price">${s.precio}</div>
+            </div>
             <span class="srv-badge ${req ? "" : "directa"}">${s.min} min · ${req ? "Con encuesta" : "Directa"}</span>
           </div>
           <div style="margin-top:6px"><strong>Sesiones:</strong> ${s.sesiones} · <strong>Frecuencia:</strong> ${s.frecuencia}</div>
@@ -555,6 +577,24 @@
       return obj === "Masajes reductores" || obj === "Moldear cuerpo";
     }
 
+    function alCambiarCondicionFacial() {
+      const cond = document.getElementById("condicion-piel").value;
+      const lbl = document.getElementById("lbl-detalle-condicion");
+      const req = cond === "Sí, tengo una condición o alergia";
+      lbl.textContent = req
+        ? "Especifica enfermedad, alergias o medicamentos *"
+        : "Especifica enfermedad, alergias o medicamentos (opcional)";
+    }
+
+    function alCambiarEnfermedadReductores() {
+      const enf = document.getElementById("red-enfermedad").value;
+      const lbl = document.getElementById("lbl-red-detalle");
+      const req = Boolean(enf) && enf !== "Ninguna";
+      lbl.textContent = req
+        ? "Detalles, medicación o cirugías recientes *"
+        : "Detalles, medicación o cirugías recientes (opcional)";
+    }
+
     function validarPaso1() {
       const edad = Number(document.getElementById("edad").value);
       const obj = document.getElementById("objetivo").value;
@@ -573,16 +613,33 @@
         const peso = Number(document.getElementById("red-peso").value);
         const area = document.getElementById("red-area").value.trim();
         const enf = document.getElementById("red-enfermedad").value;
+        const detalle = document.getElementById("red-detalle-salud").value.trim();
+
         if (!(peso >= 35 && peso <= 250) || !area || !enf) {
-          msg.textContent = "Completa peso (kg), área a moldear y condición de salud.";
+          msg.textContent = "Completa peso (kg), área a moldear y enfermedad o condición de salud.";
+          return false;
+        }
+        if (enf !== "Ninguna" && !detalle) {
+          msg.textContent = "Describe los detalles, medicación o cirugías de tu condición de salud.";
           return false;
         }
         return true;
       }
 
       const tipoPiel = document.getElementById("tipo-piel").value;
+      const cond = document.getElementById("condicion-piel").value;
+      const detalleCond = document.getElementById("detalle-condicion").value.trim();
+
       if (!tipoPiel) {
         msg.textContent = "Selecciona cómo sientes tu piel habitualmente.";
+        return false;
+      }
+      if (!cond) {
+        msg.textContent = "Selecciona si tienes alguna condición o enfermedad en la piel.";
+        return false;
+      }
+      if (cond === "Sí, tengo una condición o alergia" && !detalleCond) {
+        msg.textContent = "Especifica tu condición, alergia o medicamento antes de continuar.";
         return false;
       }
       return true;
@@ -598,6 +655,9 @@
       document.getElementById("campos-perfil-facial").style.display = reductores ? "none" : "block";
       document.getElementById("ficha-facial").style.display = reductores ? "none" : "block";
       document.getElementById("ficha-reductores").style.display = reductores ? "block" : "none";
+
+      alCambiarCondicionFacial();
+      alCambiarEnfermedadReductores();
 
       document.getElementById("lbl-foto").textContent = reductores
         ? "3. Valoración visual · Foto del área que deseas mejorar"
@@ -621,18 +681,27 @@
     function renderInfoAgenda() {
       const s = SERVICIOS.find(x => x.nombre === sel.value) || SERVICIOS[0];
       document.getElementById("info-agenda").innerHTML = `
+        <strong>Valor:</strong> ${s.precio}<br>
         <strong>Plan orientativo:</strong> ${s.sesiones} · <strong>Frecuencia:</strong> ${s.frecuencia}<br>
         <span style="color:var(--muted)">${s.beneficios}</span>
       `;
       renderHorarios();
     }
 
-    function verFoto(input) {
+    function verFoto(input, origen) {
       const file = input.files?.[0];
       const img = document.getElementById("preview");
-      if (!file) { img.style.display = "none"; return; }
+      const status = document.getElementById("media-status");
+      if (!file) {
+        fotoMeta = { archivo: null, origen: "" };
+        img.style.display = "none";
+        status.textContent = "Sin foto seleccionada aún.";
+        return;
+      }
+      fotoMeta = { archivo: file, origen };
       img.src = URL.createObjectURL(file);
       img.style.display = "block";
+      status.textContent = `Seleccionada (${origen}): ${file.name}`;
     }
 
     function analizarEncuesta(e) {
@@ -643,7 +712,8 @@
 
       const edad = document.getElementById("edad").value;
       const obj = document.getElementById("objetivo").value;
-      const tieneFoto = Boolean(document.getElementById("foto").files?.[0]);
+      const tieneFoto = Boolean(fotoMeta.archivo);
+      const origenFoto = fotoMeta.origen || "No adjunta";
       const diag = document.getElementById("diag");
 
       if (esReductores(obj)) {
@@ -673,7 +743,7 @@
         ].filter(Boolean).join(" · ") || "Sin registrar";
 
         const srv = SERVICIOS.find(x => x.nombre === "Masajes reductores");
-        ultimaFicha = { tipo: "reductores", edad, peso, medidas, area, enfermedad, detalleSalud, sens, tieneFoto, recomendacion: srv.nombre };
+        ultimaFicha = { tipo: "reductores", edad, peso, medidas, area, enfermedad, detalleSalud, sens, tieneFoto, origenFoto, recomendacion: srv.nombre };
         sel.value = srv.nombre;
 
         const alerta = (enfermedad !== "Ninguna" || detalleSalud)
@@ -681,10 +751,10 @@
 
         diag.style.display = "block";
         diag.innerHTML = `
-          <strong>Servicio sugerido:</strong> ${srv.nombre} (${srv.min} min)
+          <strong>Servicio sugerido:</strong> ${srv.nombre} (${srv.min} min) — <strong>${srv.precio}</strong>
           <div class="protocolo-box"><strong>Sesiones:</strong> ${srv.sesiones} · <strong>Frecuencia:</strong> ${srv.frecuencia}<br>${srv.beneficios}</div>
           ${alerta}
-          <div class="ficha-resumen">Edad ${edad} · Peso ${peso} kg · Área: ${area} · Sensibilidad: ${sens} · Foto: ${tieneFoto ? "Sí" : "No"}<br><strong>Medidas:</strong> ${resumenMedidas}</div>
+          <div class="ficha-resumen">Edad ${edad} · Peso ${peso} kg · Área: ${area} · Sensibilidad: ${sens} · Foto: ${tieneFoto ? origenFoto : "No"}<br><strong>Medidas:</strong> ${resumenMedidas}</div>
           <button type="button" class="primary" style="width:100%;margin-top:12px" onclick="abrir('agenda')">Agendar Masajes reductores</button>
         `;
         return;
@@ -694,6 +764,7 @@
       const sens = document.getElementById("sensibilidad").value;
       const rec = document.getElementById("reciente").value;
       const condicion = document.getElementById("condicion-piel").value;
+      const detalleCond = document.getElementById("detalle-condicion").value.trim();
       const derm = document.getElementById("dermatologo").value;
       const sol = document.getElementById("sol").value;
 
@@ -714,14 +785,18 @@
       }
 
       const srv = SERVICIOS.find(x => x.nombre === srvNombre) || SERVICIOS[0];
-      ultimaFicha = { tipo: "facial", edad, tipoPiel, objetivo: obj, sensibilidad: sens, rec, condicion, derm, sol, tieneFoto, recomendacion: srv.nombre };
+      ultimaFicha = { tipo: "facial", edad, tipoPiel, objetivo: obj, sensibilidad: sens, rec, condicion, detalleCond, derm, sol, tieneFoto, origenFoto, recomendacion: srv.nombre };
       sel.value = srv.nombre;
+
+      const alerta = (condicion.startsWith("Sí") || detalleCond)
+        ? `<div class="alerta"><strong>Condición reportada:</strong> ${condicion}${detalleCond ? " — " + detalleCond : ""}.</div>` : "";
 
       diag.style.display = "block";
       diag.innerHTML = `
-        <strong>Recomendación:</strong> ${srv.nombre} (${srv.min} min)
+        <strong>Recomendación:</strong> ${srv.nombre} (${srv.min} min) — <strong>${srv.precio}</strong>
         <div class="protocolo-box"><strong>Sesiones:</strong> ${srv.sesiones} · <strong>Frecuencia:</strong> ${srv.frecuencia}<br>${srv.beneficios}</div>
-        <div class="ficha-resumen">Edad ${edad} · Piel: ${tipoPiel} · Sensibilidad: ${sens} · Dermatólogo: ${derm} · Sol: ${sol}</div>
+        ${alerta}
+        <div class="ficha-resumen">Edad ${edad} · Piel: ${tipoPiel} · Sensibilidad: ${sens} · Condición: ${condicion}${detalleCond ? ` (${detalleCond})` : ""} · Foto: ${tieneFoto ? origenFoto : "No"}</div>
         <button type="button" class="primary" style="width:100%;margin-top:12px" onclick="abrir('agenda')">Agendar este servicio</button>
       `;
     }
@@ -767,7 +842,7 @@
       const [hh, mm] = horaElegida.split(":").map(Number);
       const startMin = hh * 60 + mm;
       const endMin = startMin + srv.min;
-      const cita = { nombre: nom, servicio: srv.nombre, dia, hora: horaElegida, startMin, endMin, ficha: ultimaFicha, creada: new Date().toISOString() };
+      const cita = { nombre: nom, servicio: srv.nombre, precio: srv.precio, dia, hora: horaElegida, startMin, endMin, ficha: ultimaFicha, creada: new Date().toISOString() };
 
       const citas = JSON.parse(localStorage.getItem("identiva_citas") || "[]");
       citas.push(cita);
@@ -777,7 +852,7 @@
         try { await fetch(CALENDAR_WEBHOOK, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(cita) }); } catch {}
       }
       msg.className = "msg";
-      msg.textContent = `Reserva registrada: ${srv.nombre} (${srv.min} min) el ${dia} a las ${horaElegida}.`;
+      msg.textContent = `Reserva registrada: ${srv.nombre} — ${srv.precio} (${srv.min} min) el ${dia} a las ${horaElegida}.`;
       renderHorarios();
     }
 
@@ -795,13 +870,13 @@
         if (f?.tipo === "reductores") {
           const m = f.medidas || {};
           const med = [m.cintura && `Cint ${m.cintura}`, m.abdomenAlto && `AbdA ${m.abdomenAlto}`, m.abdomenBajo && `AbdB ${m.abdomenBajo}`, m.cadera && `Cad ${m.cadera}`, m.musloDer && `MD ${m.musloDer}`, m.musloIzq && `MI ${m.musloIzq}`, m.otras].filter(Boolean).join(", ");
-          fichaTxt = `Ficha corporal · Edad ${f.edad} · ${f.peso} kg · Área: ${f.area} · Salud: ${f.enfermedad}${med ? " · Medidas: " + med : ""}`;
+          fichaTxt = `Ficha corporal · Edad ${f.edad} · ${f.peso} kg · Área: ${f.area} · Salud: ${f.enfermedad}${f.detalleSalud ? ` (${f.detalleSalud})` : ""}${med ? " · Medidas: " + med : ""} · Foto: ${f.tieneFoto ? f.origenFoto : "No"}`;
         } else if (f?.tipo === "facial") {
-          fichaTxt = `Ficha facial · Edad ${f.edad} · Piel: ${f.tipoPiel} · Sens: ${f.sensibilidad}`;
+          fichaTxt = `Ficha facial · Edad ${f.edad} · Piel: ${f.tipoPiel} · Condición: ${f.condicion}${f.detalleCond ? ` (${f.detalleCond})` : ""} · Foto: ${f.tieneFoto ? f.origenFoto : "No"}`;
         }
         return `
           <div class="cita-card">
-            <strong>${c.nombre}</strong> — ${c.servicio}<br>
+            <strong>${c.nombre}</strong> — ${c.servicio} (${c.precio || "—"})<br>
             <span style="color:var(--muted)">${c.dia} · ${c.hora}</span><br>
             <div style="margin-top:6px;font-size:12px">${fichaTxt}</div>
           </div>
