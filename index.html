@@ -1,901 +1,540 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-  <title>Identiva — Auténticamente tú</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Identiva — Auténticamente tú | Caribe Verde, Barranquilla</title>
   <style>
     :root {
-      --bg: #f6f3ee;
-      --card: #ffffff;
-      --ink: #1e2923;
-      --muted: #617066;
-      --line: #e6e0d6;
-      --forest: #2b4235;
-      --forest-soft: #eef3f0;
-      --accent: #b89b72;
-      --warn-bg: #fcf5ea;
-      --warn-line: #ebd3ad;
-      --warn-ink: #6b4714;
+      --bg: #faf7f4;
+      --surface: #ffffff;
+      --ink: #231c18;
+      --muted: #6c5f57;
+      --accent: #9c6b53;
+      --accent-dark: #7a4f3a;
+      --line: #e6dcd4;
+      --ok: #1f6f4a;
+      --err: #a32b2b;
+      --radius: 14px;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: radial-gradient(circle at top, #fbf9f6 0%, var(--bg) 65%);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
       color: var(--ink);
-      -webkit-font-smoothing: antialiased;
-    }
-    .wrap { max-width: 600px; margin: 20px auto 48px; padding: 0 14px; }
-    .box {
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 24px;
-      padding: 28px 22px;
-      box-shadow: 0 14px 40px rgba(30, 41, 35, 0.06);
-    }
-    .hero { text-align: center; padding-bottom: 18px; border-bottom: 1px solid #f0ece4; }
-    .brand { font-size: 28px; letter-spacing: .22em; margin: 0; font-weight: 500; color: var(--forest); }
-    .tag { font-size: 11px; letter-spacing: .24em; text-transform: uppercase; color: var(--muted); margin-top: 6px; }
-    .hero-sub { margin: 14px 0 0; font-size: 14px; color: var(--muted); line-height: 1.5; }
-
-    .nav-stack { display: flex; flex-direction: column; gap: 10px; margin-top: 20px; }
-    button {
-      font-family: inherit;
-      border-radius: 14px;
-      border: 1px solid var(--forest);
-      background: #fff;
-      color: var(--forest);
-      font-weight: 600;
-      font-size: 14px;
-      padding: 13px 16px;
-      cursor: pointer;
-      transition: transform .12s ease, background .15s ease, color .15s ease;
-    }
-    button:active { transform: scale(.99); }
-    button.primary, button.active { background: var(--forest); color: #fff; }
-    button.ghost { border-color: var(--line); color: var(--muted); background: #faf9f7; }
-    button.danger { border-color: #9e3b3b; color: #9e3b3b; background: #fff8f8; }
-    button.mini { padding: 8px 12px; font-size: 12px; border-radius: 10px; }
-    button:disabled { opacity: .4; cursor: not-allowed; }
-
-    .panel { display: none; margin-top: 22px; }
-    .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
-    .panel-title { margin: 0; font-size: 18px; font-weight: 600; color: var(--forest); }
-
-    .progress-wrap { margin-bottom: 18px; }
-    .progress-meta { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
-    .progress-track { height: 6px; background: #ece8e0; border-radius: 999px; overflow: hidden; }
-    .progress-fill { height: 100%; width: 33%; background: linear-gradient(90deg, var(--forest), var(--accent)); transition: width .28s ease; }
-
-    .step { display: none; animation: fadeIn .2s ease; }
-    .step.active { display: block; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
-
-    .q-card {
-      background: #fcfbf9;
-      border: 1px solid #ede8df;
-      border-radius: 18px;
-      padding: 16px;
-      margin-bottom: 12px;
-    }
-    .q-label { display: block; font-size: 14px; font-weight: 600; color: var(--ink); margin-bottom: 8px; }
-    .q-hint { font-size: 12px; color: var(--muted); margin: -4px 0 8px; }
-
-    select, input, textarea {
-      width: 100%;
-      padding: 12px 14px;
-      border: 1px solid #dcd5c9;
-      border-radius: 12px;
-      background: #fff;
-      color: var(--ink);
-      font-family: inherit;
-      font-size: 15px;
-      outline: none;
-      transition: border-color .15s ease, box-shadow .15s ease;
-    }
-    select:focus, input:focus, textarea:focus {
-      border-color: var(--forest);
-      box-shadow: 0 0 0 3px rgba(43, 66, 53, .1);
-    }
-    textarea { min-height: 74px; resize: vertical; }
-
-    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-    .step-actions { display: flex; gap: 10px; margin-top: 16px; }
-    .step-actions button { flex: 1; }
-
-    .media-actions { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 6px; }
-    .media-status { margin-top: 8px; font-size: 12px; color: var(--muted); }
-    .preview { margin-top: 10px; max-height: 200px; width: 100%; object-fit: cover; border-radius: 14px; display: none; border: 1px solid var(--line); }
-
-    .diag {
-      margin-top: 16px;
-      padding: 18px;
-      border-radius: 18px;
-      background: var(--forest-soft);
-      border: 1px solid #d4dfd8;
-      display: none;
-      font-size: 14px;
-      line-height: 1.55;
-    }
-    .protocolo-box {
-      margin-top: 10px;
-      padding: 12px 14px;
-      border-radius: 12px;
-      background: #fff;
-      border: 1px solid #dce5df;
-      font-size: 13px;
-    }
-    .ficha-resumen { margin-top: 10px; padding-top: 10px; border-top: 1px solid #d4dfd8; font-size: 12.5px; color: #36473d; }
-    .alerta {
-      margin-top: 10px;
-      padding: 11px 13px;
-      border-radius: 12px;
-      background: var(--warn-bg);
-      border: 1px solid var(--warn-line);
-      color: var(--warn-ink);
-      font-size: 13px;
-    }
-
-    .filter-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
-    .srv-card, .cita-card {
-      padding: 14px 16px;
-      border: 1px solid #ece7dd;
-      border-radius: 16px;
-      margin-bottom: 10px;
-      background: #fcfbf9;
-      font-size: 13px;
       line-height: 1.5;
     }
-    .srv-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
-    .srv-price { font-weight: 700; color: var(--forest); font-size: 14px; margin-top: 4px; }
-    .srv-badge {
-      font-size: 11px;
-      padding: 3px 9px;
-      border-radius: 999px;
-      background: var(--forest-soft);
-      color: var(--forest);
-      white-space: nowrap;
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(250, 247, 244, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--line);
+    }
+    .nav {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand { font-weight: 700; font-size: 1.15rem; letter-spacing: 0.04em; }
+    .brand span { display: block; font-size: 0.78rem; font-weight: 500; color: var(--muted); }
+    .nav-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    button, .btn {
+      border: 1px solid var(--accent);
+      background: var(--accent);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 10px;
       font-weight: 600;
+      cursor: pointer;
+      font-size: 0.92rem;
     }
-    .srv-badge.directa { background: #f6efe4; color: #6e5229; }
-    .srv-footer { margin-top: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-
-    .horarios { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
-    .msg { margin-top: 12px; font-size: 14px; color: var(--forest); font-weight: 600; }
-    .msg.error { color: #9e3b3b; }
-
-    .admin-foot { margin-top: 22px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 4px; }
-    .admin-link {
-      background: none; border: none; color: var(--muted); font-size: 12px; font-weight: 500;
-      padding: 6px 10px; text-decoration: underline; text-underline-offset: 3px;
+    button:hover { background: var(--accent-dark); border-color: var(--accent-dark); }
+    button.ghost { background: transparent; color: var(--ink); border-color: var(--line); }
+    button.ghost:hover { border-color: var(--accent); color: var(--accent-dark); }
+    main { max-width: 1060px; margin: 0 auto; padding: 28px 20px 64px; }
+    .hero {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 32px;
+      margin-bottom: 24px;
     }
-    .build-tag { font-size: 10px; color: #95a299; letter-spacing: .08em; }
-    pre.json-out {
-      background: #1e2923; color: #eef3f0; padding: 12px; border-radius: 12px;
-      font-size: 11.5px; overflow: auto; max-height: 220px; display: none; text-align: left;
+    .hero h1 { margin: 0 0 8px; font-size: clamp(1.7rem, 3vw, 2.4rem); }
+    .hero p { margin: 0 0 18px; color: var(--muted); max-width: 68ch; }
+    section.card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 22px;
     }
-
-    @media (max-width: 500px) {
-      .box { padding: 22px 16px; border-radius: 20px; }
-      .grid-2, .media-actions { grid-template-columns: 1fr; }
-      .horarios { grid-template-columns: repeat(2, 1fr); }
+    h2 { margin: 0 0 14px; font-size: 1.3rem; }
+    .grid-services {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 12px;
     }
+    .srv {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      background: #fffdfb;
+    }
+    .srv-title { font-weight: 700; }
+    .srv-price { color: var(--accent-dark); font-weight: 700; font-size: 0.95rem; }
+    .srv-meta { font-size: 0.84rem; color: var(--muted); }
+    .step-bar { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
+    .step-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      border: 1px solid var(--line);
+      color: var(--muted);
+    }
+    .step-pill.active { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 600; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+    label { display: block; font-size: 0.88rem; font-weight: 600; margin-bottom: 6px; }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      font-family: inherit;
+      font-size: 0.95rem;
+      background: #fff;
+    }
+    textarea { min-height: 82px; resize: vertical; }
+    .media-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
+    .preview-list { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+    .preview-list img { width: 88px; height: 88px; object-fit: cover; border-radius: 10px; border: 1px solid var(--line); }
+    .slots { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .slot { padding: 8px 12px; border-radius: 9px; border: 1px solid var(--line); background: #fff; color: var(--ink); }
+    .slot.selected { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .msg { margin-top: 14px; padding: 12px 14px; border-radius: 10px; font-weight: 600; display: none; }
+    .msg.ok { display: block; background: #e9f6ef; color: var(--ok); border: 1px solid #b5dfc8; }
+    .msg.err { display: block; background: #fdecec; color: var(--err); border: 1px solid #f0b8b8; }
+    .hidden { display: none; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { text-align: left; padding: 10px; border-bottom: 1px solid var(--line); }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="box">
-      <header class="hero">
-        <h1 class="brand">IDENTIVA</h1>
-        <div class="tag">Auténticamente tú</div>
-        <p class="hero-sub">Asesoría estética personalizada y agenda en Barranquilla.</p>
-
-        <div class="nav-stack">
-          <button id="btn-agenda" onclick="abrir('agenda')">Agendar cita</button>
-          <button id="btn-encuesta" onclick="abrir('encuesta')">Realizar encuesta / Asesórame</button>
-          <button id="btn-servicios" onclick="abrir('servicios')">Mis servicios</button>
-        </div>
-      </header>
-
-      <!-- PANEL ENCUESTA POR PASOS -->
-      <section id="panel-encuesta" class="panel">
-        <div class="panel-head">
-          <h2 class="panel-title">Realizar encuesta / Asesórame</h2>
-          <button type="button" class="ghost mini" onclick="cerrarPaneles()">Cerrar</button>
-        </div>
-
-        <div class="progress-wrap">
-          <div class="progress-meta">
-            <span id="step-label">Paso 1 de 3 · Inicio</span>
-            <span id="step-pct">33%</span>
-          </div>
-          <div class="progress-track"><div id="progress-fill" class="progress-fill"></div></div>
-        </div>
-
-        <form id="form-encuesta" novalidate onsubmit="analizarEncuesta(event)">
-          <!-- Paso 1 -->
-          <div id="step-1" class="step active">
-            <div class="q-card">
-              <label class="q-label" for="edad">1. Edad</label>
-              <input id="edad" type="number" min="12" max="100" placeholder="Ej: 28" oninput="validarPaso1()" />
-            </div>
-
-            <div class="q-card">
-              <label class="q-label" for="objetivo">2. ¿Qué buscas mejorar hoy?</label>
-              <select id="objetivo" onchange="alCambiarObjetivo()">
-                <option value="">Selecciona...</option>
-                <option value="Masajes reductores">Masajes reductores (moldear cuerpo)</option>
-                <option value="manchas_deshidratacion">Manchas + deshidratación</option>
-                <option value="Limpieza suave / primera vez">Limpieza suave / primera vez</option>
-                <option value="Poros tapados / puntos negros">Poros tapados / puntos negros</option>
-                <option value="Manchas / renovación">Manchas / renovación</option>
-                <option value="Brillo para evento">Brillo para evento</option>
-                <option value="Textura / cicatrices leves">Textura / cicatrices leves</option>
-                <option value="Hidratación profunda">Hidratación profunda</option>
-                <option value="Rugosidad localizada">Rugosidad localizada</option>
-              </select>
-            </div>
-
-            <div id="msg-paso1" class="msg error"></div>
-
-            <div class="step-actions">
-              <button id="btn-next-1" type="button" class="primary" disabled onclick="irPaso(2)">Continuar</button>
-            </div>
-          </div>
-
-          <!-- Paso 2 -->
-          <div id="step-2" class="step">
-            <div id="campos-perfil-facial">
-              <div class="q-card">
-                <label class="q-label" for="tipo-piel">¿Cómo sientes tu piel habitualmente?</label>
-                <select id="tipo-piel">
-                  <option value="">Selecciona...</option>
-                  <option>Normal / equilibrada</option>
-                  <option>Seca o tirante</option>
-                  <option>Grasa / brillo frecuente</option>
-                  <option>Mixta (zona T grasa)</option>
-                  <option>Sensible / reactiva</option>
-                </select>
-              </div>
-              <div class="q-card">
-                <label class="q-label" for="sensibilidad">Sensibilidad de tu piel</label>
-                <select id="sensibilidad">
-                  <option>Baja</option>
-                  <option>Media</option>
-                  <option>Alta (se irrita fácil)</option>
-                </select>
-              </div>
-            </div>
-
-            <div class="q-card">
-              <div class="q-label" style="margin-bottom:10px;color:var(--forest)">2. Antecedentes y ficha técnica</div>
-
-              <div id="ficha-facial">
-                <label class="q-label" for="tratamientos-previos">¿Te has realizado tratamientos faciales o estéticos antes?</label>
-                <select id="tratamientos-previos">
-                  <option>No, es mi primera vez</option>
-                  <option>Sí, limpiezas o hidrataciones</option>
-                  <option>Sí, peelings / ácidos / dermapen</option>
-                  <option>Sí, otros procedimientos estéticos</option>
-                </select>
-
-                <label class="q-label" for="detalle-previos" style="margin-top:12px">¿Cuál y hace cuánto? (opcional)</label>
-                <input id="detalle-previos" placeholder="Ej: Peeling hace 3 meses" />
-
-                <label class="q-label" for="reciente" style="margin-top:12px">¿Procedimientos en las últimas 2 semanas?</label>
-                <select id="reciente"><option>No</option><option>Sí</option></select>
-
-                <label class="q-label" for="condicion-piel" style="margin-top:12px">¿Condición o enfermedad que altere tu piel? *</label>
-                <select id="condicion-piel" onchange="alCambiarCondicionFacial()">
-                  <option value="">Selecciona (obligatorio)...</option>
-                  <option value="Ninguna">Ninguna</option>
-                  <option value="Sí, tengo una condición o alergia">Sí, tengo una condición o alergia</option>
-                </select>
-
-                <label id="lbl-detalle-condicion" class="q-label" for="detalle-condicion" style="margin-top:12px">
-                  Especifica enfermedad, alergias o medicamentos
-                </label>
-                <textarea id="detalle-condicion" placeholder="Ej: Rosácea leve, alergia a fragancias, retinoides..."></textarea>
-
-                <div class="grid-2" style="margin-top:12px">
-                  <div>
-                    <label class="q-label" for="dermatologo">¿Dermatólogo actual?</label>
-                    <select id="dermatologo"><option>No</option><option>Sí</option></select>
-                  </div>
-                  <div>
-                    <label class="q-label" for="sol">Exposición solar sin filtro</label>
-                    <select id="sol">
-                      <option>No, uso protector</option>
-                      <option>A veces</option>
-                      <option>Sí, frecuente</option>
-                    </select>
-                  </div>
-                </div>
-              </div>
-
-              <div id="ficha-reductores" style="display:none">
-                <label class="q-label" for="red-peso">Peso actual (kg) *</label>
-                <input id="red-peso" type="number" step="0.1" min="35" max="250" placeholder="Ej: 62.5" />
-
-                <div class="q-label" style="margin-top:14px">Medidas corporales (cm, opcionales)</div>
-                <div class="grid-2">
-                  <div><label class="q-hint" for="red-cintura">Cintura</label><input id="red-cintura" type="number" step="0.5" placeholder="Ej: 72" /></div>
-                  <div><label class="q-hint" for="red-abdomen-alto">Abdomen alto</label><input id="red-abdomen-alto" type="number" step="0.5" placeholder="Ej: 78" /></div>
-                  <div><label class="q-hint" for="red-abdomen-bajo">Abdomen bajo</label><input id="red-abdomen-bajo" type="number" step="0.5" placeholder="Ej: 88" /></div>
-                  <div><label class="q-hint" for="red-cadera">Cadera</label><input id="red-cadera" type="number" step="0.5" placeholder="Ej: 98" /></div>
-                  <div><label class="q-hint" for="red-muslo-der">Muslo derecho</label><input id="red-muslo-der" type="number" step="0.5" placeholder="Ej: 56" /></div>
-                  <div><label class="q-hint" for="red-muslo-izq">Muslo izquierdo</label><input id="red-muslo-izq" type="number" step="0.5" placeholder="Ej: 56" /></div>
-                </div>
-                <label class="q-hint" for="red-otras-medidas" style="margin-top:8px">Otras medidas / notas</label>
-                <input id="red-otras-medidas" placeholder="Ej: Brazos 29 cm, espalda baja..." />
-
-                <label class="q-label" for="red-area" style="margin-top:14px">¿Qué área deseas moldear? *</label>
-                <textarea id="red-area" placeholder="Escribe libremente la zona (ej: abdomen bajo, cintura, espalda baja, muslos)..."></textarea>
-
-                <label class="q-label" for="red-enfermedad" style="margin-top:12px">Enfermedad o condición de salud *</label>
-                <select id="red-enfermedad" onchange="alCambiarEnfermedadReductores()">
-                  <option value="">Selecciona (obligatorio)...</option>
-                  <option>Ninguna</option>
-                  <option>Circulatorias / várices</option>
-                  <option>Hipertensión / presión alta</option>
-                  <option>Retención de líquidos marcada</option>
-                  <option>Embarazo o posparto reciente</option>
-                  <option>Alergias o sensibilidad en piel</option>
-                  <option>Otra condición médica</option>
-                </select>
-
-                <label id="lbl-red-detalle" class="q-label" for="red-detalle-salud" style="margin-top:12px">
-                  Detalles, medicación o cirugías recientes
-                </label>
-                <textarea id="red-detalle-salud" placeholder="Ej: Tomo antihipertensivos, cesárea hace 8 meses..."></textarea>
-
-                <label class="q-label" for="red-sensibilidad" style="margin-top:12px">Sensibilidad al masaje / presión</label>
-                <select id="red-sensibilidad"><option>Baja</option><option>Media</option><option>Alta</option></select>
-              </div>
-            </div>
-
-            <div id="msg-paso2" class="msg error"></div>
-
-            <div class="step-actions">
-              <button type="button" class="ghost" onclick="irPaso(1)">Atrás</button>
-              <button type="button" class="primary" onclick="irPaso(3)">Continuar</button>
-            </div>
-          </div>
-
-          <!-- Paso 3 -->
-          <div id="step-3" class="step">
-            <div class="q-card">
-              <label id="lbl-foto" class="q-label">3. Valoración visual · Foto de la zona</label>
-              <div class="q-hint">Puedes tomar una foto con la cámara o subir una imagen desde tu galería/archivos.</div>
-
-              <div class="media-actions">
-                <button type="button" class="primary" onclick="document.getElementById('foto-camara').click()">Tomar foto (Cámara)</button>
-                <button type="button" onclick="document.getElementById('foto-galeria').click()">Subir desde galería</button>
-              </div>
-
-              <input id="foto-camara" type="file" accept="image/*" capture="environment" style="display:none" onchange="verFoto(this, 'Cámara')" />
-              <input id="foto-galeria" type="file" accept="image/*" style="display:none" onchange="verFoto(this, 'Galería/Archivo')" />
-
-              <div id="media-status" class="media-status">Sin foto seleccionada aún.</div>
-              <img id="preview" class="preview" alt="Vista previa" />
-            </div>
-
-            <div id="msg-paso3" class="msg error"></div>
-
-            <div class="step-actions">
-              <button type="button" class="ghost" onclick="irPaso(2)">Atrás</button>
-              <button type="submit" class="primary">Analizar y generar ficha</button>
-            </div>
-          </div>
-        </form>
-
-        <div id="diag" class="diag"></div>
-      </section>
-
-      <!-- PANEL MIS SERVICIOS -->
-      <section id="panel-servicios" class="panel">
-        <div class="panel-head">
-          <h2 class="panel-title">Mis servicios</h2>
-          <button type="button" class="ghost mini" onclick="cerrarPaneles()">Cerrar</button>
-        </div>
-        <div class="filter-row">
-          <button type="button" class="mini active" id="flt-todos" onclick="filtrarServicios('todos')">Todos (15)</button>
-          <button type="button" class="mini" id="flt-encuesta" onclick="filtrarServicios('encuesta')">Con encuesta</button>
-          <button type="button" class="mini" id="flt-directa" onclick="filtrarServicios('directa')">Agenda directa</button>
-        </div>
-        <div id="lista-servicios"></div>
-      </section>
-
-      <!-- PANEL AGENDA -->
-      <section id="panel-agenda" class="panel">
-        <div class="panel-head">
-          <h2 class="panel-title">Agendar cita</h2>
-          <button type="button" class="ghost mini" onclick="cerrarPaneles()">Cerrar</button>
-        </div>
-        <div class="q-card">
-          <label class="q-label" for="servicio-agenda">Servicio</label>
-          <select id="servicio-agenda" onchange="renderInfoAgenda()"></select>
-          <div id="info-agenda" class="protocolo-box"></div>
-
-          <label class="q-label" for="dia" style="margin-top:14px">Día</label>
-          <input id="dia" type="date" onchange="renderHorarios()" />
-          <div id="horarios" class="horarios"></div>
-
-          <label class="q-label" for="nombre" style="margin-top:14px">Tu nombre</label>
-          <input id="nombre" placeholder="Nombre completo" />
-
-          <button class="primary" style="width:100%;margin-top:16px" onclick="guardarCita()">Confirmar reserva</button>
-          <div id="msg-agenda" class="msg"></div>
-        </div>
-      </section>
-
-      <!-- PANEL RESERVAS GUARDADAS (DISPOSITIVO) -->
-      <section id="panel-reservas" class="panel">
-        <div class="panel-head">
-          <h2 class="panel-title">Reservas guardadas</h2>
-          <button type="button" class="ghost mini" onclick="cerrarPaneles()">Cerrar</button>
-        </div>
-        <div class="filter-row">
-          <button type="button" class="mini primary" onclick="exportarJSON()">Exportar JSON</button>
-          <button type="button" class="mini danger" onclick="borrarReservas()">Limpiar historial</button>
-        </div>
-        <pre id="json-out" class="json-out"></pre>
-        <div id="lista-reservas"></div>
-      </section>
-
-      <div class="admin-foot">
-        <button type="button" class="admin-link" onclick="abrirReservasConClave()">Ver reservas guardadas</button>
-        <span class="build-tag">v2026.12.3 · Identiva</span>
+  <header>
+    <div class="nav">
+      <div class="brand">IDENTIVA <span>Auténticamente tú · Caribe Verde, Barranquilla</span></div>
+      <div class="nav-actions">
+        <button class="ghost" type="button" onclick="irA('sec-servicios')">Mis servicios</button>
+        <button type="button" onclick="irA('sec-agenda')">Agendar cita</button>
+        <button class="ghost" type="button" onclick="abrirAdmin()">Reservas</button>
       </div>
     </div>
-  </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h1>Estética facial, corporal y depilación con agenda en vivo</h1>
+      <p>Atención personalizada en estudio en Caribe Verde (Suroccidente de Barranquilla). Tarifas transparentes, valoración previa obligatoria y sincronización directa con Google Calendar.</p>
+      <div class="nav-actions">
+        <button type="button" onclick="irA('sec-agenda')">Comenzar valoración y reserva</button>
+        <button class="ghost" type="button" onclick="irA('sec-servicios')">Ver 15 servicios</button>
+      </div>
+    </section>
+
+    <section id="sec-servicios" class="card">
+      <h2>Mis servicios (15 opciones)</h2>
+      <div id="lista-servicios" class="grid-services"></div>
+    </section>
+
+    <section id="sec-agenda" class="card">
+      <h2>Valoración y reserva de cita</h2>
+      <div class="step-bar">
+        <div class="step-pill active" id="pill-1">1. Datos y servicio</div>
+        <div class="step-pill" id="pill-2">2. Salud y piel</div>
+        <div class="step-pill" id="pill-3">3. Registro visual y horario</div>
+      </div>
+
+      <form id="form-reserva" onsubmit="enviarReserva(event)">
+        <!-- Paso 1 -->
+        <div id="paso-1">
+          <div class="form-grid">
+            <div>
+              <label for="nombre">Nombre completo *</label>
+              <input id="nombre" required placeholder="Ej. Camila Gómez" />
+            </div>
+            <div>
+              <label for="telefono">WhatsApp / Teléfono *</label>
+              <input id="telefono" type="tel" required placeholder="Ej. 3001234567" />
+            </div>
+            <div>
+              <label for="edad">Edad (12–100) *</label>
+              <input id="edad" type="number" min="12" max="100" required placeholder="28" />
+            </div>
+            <div>
+              <label for="servicio">Servicio *</label>
+              <select id="servicio" required onchange="actualizarFicha()"></select>
+            </div>
+          </div>
+          <div style="margin-top:14px;">
+            <label for="objetivo">Objetivo principal *</label>
+            <textarea id="objetivo" required placeholder="Describe qué resultado buscas con tu sesión..."></textarea>
+          </div>
+          <div class="nav-actions" style="margin-top:16px;">
+            <button type="button" onclick="irPaso(2)">Siguiente paso</button>
+          </div>
+        </div>
+
+        <!-- Paso 2 -->
+        <div id="paso-2" class="hidden">
+          <div class="form-grid">
+            <div>
+              <label for="condiciones">Enfermedades o condiciones de piel *</label>
+              <select id="condiciones" required onchange="toggleDetalleCondiciones()">
+                <option value="">Selecciona una opción</option>
+                <option value="Ninguna">Ninguna</option>
+                <option value="Acné activo / rosácea">Acné activo / rosácea</option>
+                <option value="Dermatitis / alergias">Dermatitis / alergias</option>
+                <option value="Embarazo / lactancia">Embarazo / lactancia</option>
+                <option value="Tratamiento médico / medicación">Tratamiento médico / medicación</option>
+                <option value="Otra condición">Otra condición</option>
+              </select>
+            </div>
+            <div>
+              <label id="ficha-evaluacion">Ficha de valoración</label>
+              <input id="ficha-texto" readonly value="Selecciona un servicio para ver su enfoque" />
+            </div>
+          </div>
+          <div id="wrap-detalle-condiciones" class="hidden" style="margin-top:14px;">
+            <label for="condiciones-detalle">Detalle obligatorio de tu condición / tratamiento *</label>
+            <textarea id="condiciones-detalle" placeholder="Indica diagnóstico, medicamentos, alergias o zonas sensibles..."></textarea>
+          </div>
+          <div class="nav-actions" style="margin-top:16px;">
+            <button class="ghost" type="button" onclick="irPaso(1)">Atrás</button>
+            <button type="button" onclick="irPaso(3)">Siguiente paso</button>
+          </div>
+        </div>
+
+        <!-- Paso 3 -->
+        <div id="paso-3" class="hidden">
+          <label>Registro visual (cámara directa o galería/archivos)</label>
+          <div class="media-actions">
+            <button class="ghost" type="button" onclick="document.getElementById('input-camara').click()">Tomar foto con cámara</button>
+            <button class="ghost" type="button" onclick="document.getElementById('input-galeria').click()">Subir desde galería</button>
+          </div>
+          <input id="input-camara" type="file" accept="image/*" capture="environment" class="hidden" onchange="manejarArchivos(event)" />
+          <input id="input-galeria" type="file" accept="image/*" multiple class="hidden" onchange="manejarArchivos(event)" />
+          <div id="preview-fotos" class="preview-list"></div>
+
+          <div class="form-grid" style="margin-top:16px;">
+            <div>
+              <label for="dia">Fecha de la cita *</label>
+              <input id="dia" type="date" required onchange="cargarDisponibilidad()" />
+            </div>
+            <div>
+              <label>Horarios disponibles (Google Calendar)</label>
+              <div id="slots-wrap" class="slots">Selecciona una fecha hábil.</div>
+              <input id="hora" type="hidden" required />
+            </div>
+          </div>
+
+          <div style="margin-top:14px;">
+            <label for="notas">Notas adicionales</label>
+            <textarea id="notas" placeholder="Preferencias de horario o comentarios..."></textarea>
+          </div>
+
+          <div class="nav-actions" style="margin-top:16px;">
+            <button class="ghost" type="button" onclick="irPaso(2)">Atrás</button>
+            <button id="btn-submit" type="submit">Confirmar reserva</button>
+          </div>
+        </div>
+
+        <div id="estado-msg" class="msg"></div>
+      </form>
+    </section>
+
+    <section id="sec-admin" class="card hidden">
+      <h2>Reservas locales (Identiva)</h2>
+      <div style="overflow:auto;">
+        <table>
+          <thead>
+            <tr><th>Fecha</th><th>Hora</th><th>Cliente</th><th>Teléfono</th><th>Servicio</th><th>Estado</th></tr>
+          </thead>
+          <tbody id="tabla-reservas"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
 
   <script>
-    const CALENDAR_WEBHOOK = "";
-    const CLAVE_PANEL = "identiva2026";
+    const CALENDAR_WEBHOOK = "https://script.google.com/macros/s/AKfycby9ABwqWpfCLuIG7hPlVkI8UQmeUGWUuJEVvb3mkrG-SI4hMDliy7vd9PAaNfVopGeB/exec";
 
     const SERVICIOS = [
-      { nombre: "Facial básica", min: 60, precio: "$70.000", sesiones: "1 a 3 sesiones (mantenimiento)", frecuencia: "Cada 3–4 semanas", beneficios: "Limpieza suave, hidratación superficial y descanso para pieles sensibles o primerizas." },
-      { nombre: "Higiene facial profunda", min: 90, precio: "$100.000", sesiones: "3 a 6 sesiones", frecuencia: "Cada 4–6 semanas", beneficios: "Extracción controlada, desobstrucción de poros, reducción de puntos negros y mejor textura." },
-      { nombre: "Micropunción con Dermapen", min: 60, precio: "$135.000", sesiones: "3 a 6 sesiones", frecuencia: "Cada 3–4 semanas", beneficios: "Estimula colágeno, mejora cicatrices leves, poros dilatados y firmeza cutánea." },
-      { nombre: "Porcelanización facial", min: 60, precio: "$110.000", sesiones: "1 a 3 sesiones (o pre-evento)", frecuencia: "Cada 2–4 semanas", beneficios: "Efecto luminoso inmediato, uniformidad visual y piel más lisa para eventos." },
-      { nombre: "Peeling químico", min: 45, precio: "$115.000", sesiones: "3 a 5 sesiones", frecuencia: "Cada 3–4 semanas", beneficios: "Renovación celular, atenúa manchas superficiales, tono irregular y líneas finas." },
-      { nombre: "Pasta ácida", min: 45, precio: "$90.000", sesiones: "2 a 4 sesiones", frecuencia: "Cada 3–4 semanas", beneficios: "Suaviza rugosidad localizada y aporta renovación controlada en zonas específicas." },
-      { nombre: "Mesoterapia facial", min: 45, precio: "$125.000 (Paquete x4: $450.000)", sesiones: "4 a 6 sesiones", frecuencia: "Cada 2–3 semanas", beneficios: "Hidratación profunda, revitalización y soporte de barrera (ideal antes de despigmentar)." },
-      { nombre: "Plasma rico en plaquetas", min: 60, precio: "$160.000", sesiones: "3 a 4 sesiones (según valoración)", frecuencia: "Cada 4–6 semanas", beneficios: "Bioestimulación regenerativa, mejora de luminosidad, textura y firmeza. Requiere validación médica previa." },
-      { nombre: "Masajes reductores", min: 60, precio: "$65.000 (x6: $350.000 · x10: $550.000)", sesiones: "6 a 12 sesiones", frecuencia: "2–3 veces por semana", beneficios: "Apoyo en moldeamiento localizado, activación circulatoria, drenaje y mejora de la textura cutánea." },
-      { nombre: "Masajes relajantes", min: 60, precio: "$75.000", sesiones: "1 a 4 sesiones (o continuo)", frecuencia: "Cada 1–2 semanas o mensual", beneficios: "Reduce tensión muscular, estrés acumulado y mejora la sensación de bienestar." },
-      { nombre: "Cejas con y sin pigmentación", min: 45, precio: "$20.000", sesiones: "1 sesión (retoque según diseño)", frecuencia: "Cada 3–5 semanas", beneficios: "Definición, marco facial armónico y mayor densidad visual." },
-      { nombre: "Pestañas punto", min: 60, precio: "$18.000", sesiones: "1 sesión", frecuencia: "Cada 2–3 semanas", beneficios: "Realce inmediato de la mirada y volumen modular sin carga permanente." },
-      { nombre: "Epilación de bozo", min: 15, precio: "$5.000", sesiones: "Según crecimiento (mantenimiento)", frecuencia: "Cada 2–3 semanas", beneficios: "Retiro rápido del vello facial superior con acabado limpio." },
-      { nombre: "Epilación de axilas", min: 30, precio: "$15.000", sesiones: "Según crecimiento (mantenimiento)", frecuencia: "Cada 3–4 semanas", beneficios: "Piel más limpia y menor sensación de acumulación frente al rasurado." },
-      { nombre: "Epilación de piernas", min: 45, precio: "$40.000 media / $60.000 completa", sesiones: "Según crecimiento (mantenimiento)", frecuencia: "Cada 3–4 semanas", beneficios: "Suavidad prolongada y acabado uniforme en la zona." }
+      { id: "facial-basica", nombre: "Facial básica", precio: "$70.000", duracion: 60, tipo: "Facial", ficha: "Limpieza superficial, exfoliación suave e hidratación." },
+      { id: "higiene-profunda", nombre: "Higiene profunda", precio: "$100.000", duracion: 75, tipo: "Facial", ficha: "Extracción controlada, alta frecuencia y mascarilla calmante." },
+      { id: "dermapen", nombre: "Dermapen", precio: "$135.000", duracion: 60, tipo: "Facial", ficha: "Microneedling para textura, poros y marcas." },
+      { id: "porcelanizacion", nombre: "Porcelanización", precio: "$110.000", duracion: 60, tipo: "Facial", ficha: "Luminosidad, unificación de tono y sellado hidratante." },
+      { id: "peeling", nombre: "Peeling", precio: "$115.000", duracion: 45, tipo: "Facial", ficha: "Renovación celular según fototipo y sensibilidad." },
+      { id: "pasta-acida", nombre: "Pasta ácida", precio: "$90.000", duracion: 45, tipo: "Facial", ficha: "Apoyo focalizado en manchas y queratosis." },
+      { id: "mesoterapia", nombre: "Mesoterapia", precio: "$125.000", duracion: 60, tipo: "Facial/Corporal", ficha: "Aplicación de activos reafirmantes o revitalizantes." },
+      { id: "prp", nombre: "PRP", precio: "$160.000", duracion: 60, tipo: "Facial", ficha: "Protocolo de bioestimulación regenerativa." },
+      { id: "relajantes", nombre: "Masajes relajantes", precio: "$75.000", duracion: 60, tipo: "Corporal", ficha: "Descarga muscular y reducción de tensión." },
+      { id: "reductores", nombre: "Masajes reductores", precio: "$65.000 / sesión", duracion: 60, tipo: "Corporal", ficha: "Moldeamiento corporal (disponible por sesión o paquete)." },
+      { id: "cejas", nombre: "Diseño y depilación de cejas", precio: "$20.000", duracion: 30, tipo: "Expres", ficha: "Visagismo y perfilado limpio." },
+      { id: "pestanas", nombre: "Pestañas por punto", precio: "$18.000", duracion: 45, tipo: "Expres", ficha: "Aplicación puntual para realce natural." },
+      { id: "bozo", nombre: "Depilación de bozo", precio: "$5.000", duracion: 15, tipo: "Depilación", ficha: "Retiro rápido con cuidado de piel." },
+      { id: "axilas", nombre: "Depilación de axilas", precio: "$15.000", duracion: 30, tipo: "Depilación", ficha: "Depilación suave con calma post-sesión." },
+      { id: "piernas", nombre: "Depilación de piernas", precio: "$40.000 – $60.000", duracion: 60, tipo: "Depilación", ficha: "Media o pierna completa según extensión." }
     ];
 
-    const CON_ENCUESTA = new Set([
-      "Facial básica", "Higiene facial profunda", "Micropunción con Dermapen",
-      "Porcelanización facial", "Peeling químico", "Pasta ácida",
-      "Mesoterapia facial", "Plasma rico en plaquetas", "Masajes reductores"
-    ]);
+    let fotosAdjuntas = [];
 
-    const SLOTS = ["09:00", "10:30", "12:00", "14:00", "15:30", "17:00"];
-    let horaElegida = "";
-    let ultimaFicha = null;
-    let filtroActual = "todos";
-    let fotoMeta = { archivo: null, origen: "" };
-
-    const sel = document.getElementById("servicio-agenda");
-    SERVICIOS.forEach(s => {
-      const opt = document.createElement("option");
-      opt.value = s.nombre;
-      opt.textContent = `${s.nombre} — ${s.precio} (${s.min} min)`;
-      sel.appendChild(opt);
-    });
-
-    function filtrarServicios(tipo) {
-      filtroActual = tipo;
-      ["todos", "encuesta", "directa"].forEach(t => {
-        document.getElementById("flt-" + t).classList.toggle("active", t === tipo);
-      });
-      const cont = document.getElementById("lista-servicios");
-      cont.innerHTML = "";
-
-      SERVICIOS.filter(s => {
-        const req = CON_ENCUESTA.has(s.nombre);
-        if (tipo === "encuesta") return req;
-        if (tipo === "directa") return !req;
-        return true;
-      }).forEach(s => {
-        const req = CON_ENCUESTA.has(s.nombre);
+    function init() {
+      const grid = document.getElementById("lista-servicios");
+      const sel = document.getElementById("servicio");
+      SERVICIOS.forEach((s) => {
         const card = document.createElement("div");
-        card.className = "srv-card";
+        card.className = "srv";
         card.innerHTML = `
-          <div class="srv-top">
-            <div>
-              <strong>${s.nombre}</strong>
-              <div class="srv-price">${s.precio}</div>
-            </div>
-            <span class="srv-badge ${req ? "" : "directa"}">${s.min} min · ${req ? "Con encuesta" : "Directa"}</span>
+          <div>
+            <div class="srv-title">${s.nombre}</div>
+            <div class="srv-meta">${s.tipo} · ${s.duracion} min</div>
+            <div class="srv-meta" style="margin-top:6px;">${s.ficha}</div>
           </div>
-          <div style="margin-top:6px"><strong>Sesiones:</strong> ${s.sesiones} · <strong>Frecuencia:</strong> ${s.frecuencia}</div>
-          <div style="color:var(--muted);margin-top:4px">${s.beneficios}</div>
-          <div class="srv-footer">
-            <span style="font-size:11px;color:var(--muted)">${req ? "Evaluación previa" : "Sin encuesta"}</span>
-            <button type="button" class="mini ${req ? "" : "primary"}" onclick="${req ? `abrirEncuestaServicio('${s.nombre.replace(/'/g, "\\'")}')` : `irDirecto('${s.nombre.replace(/'/g, "\\'")}')`}">
-              ${req ? "Evaluar" : "Agendar"}
-            </button>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="srv-price">${s.precio}</span>
+            <button type="button" class="ghost" onclick="seleccionarServicio('${s.id}')">Elegir</button>
           </div>
         `;
-        cont.appendChild(card);
+        grid.appendChild(card);
+
+        const opt = document.createElement("option");
+        opt.value = s.id;
+        opt.textContent = `${s.nombre} — ${s.precio}`;
+        sel.appendChild(opt);
       });
+      actualizarFicha();
     }
 
-    function abrirEncuestaServicio(nombre) {
-      abrir("encuesta");
-      if (nombre === "Masajes reductores") {
-        document.getElementById("objetivo").value = "Masajes reductores";
-        alCambiarObjetivo();
-      }
+    function irA(id) {
+      document.getElementById(id).scrollIntoView({ behavior: "smooth" });
     }
 
-    function abrir(panel) {
-      ["encuesta", "agenda", "servicios", "reservas"].forEach(p => {
-        document.getElementById("panel-" + p).style.display = p === panel ? "block" : "none";
-        const btn = document.getElementById("btn-" + p);
-        if (btn) btn.classList.toggle("active", p === panel);
-      });
-      if (panel === "servicios") filtrarServicios(filtroActual);
-      if (panel === "agenda") { renderInfoAgenda(); renderHorarios(); }
-      if (panel === "reservas") renderReservas();
+    function seleccionarServicio(id) {
+      document.getElementById("servicio").value = id;
+      actualizarFicha();
+      irA("sec-agenda");
     }
 
-    function cerrarPaneles() {
-      ["encuesta", "agenda", "servicios", "reservas"].forEach(p => {
-        document.getElementById("panel-" + p).style.display = "none";
-        const btn = document.getElementById("btn-" + p);
-        if (btn) btn.classList.remove("active");
-      });
-    }
-
-    function abrirReservasConClave() {
-      const clave = prompt("Ingresa la clave de administración:");
-      if (clave !== CLAVE_PANEL) {
-        alert("Clave incorrecta.");
-        return;
-      }
-      abrir("reservas");
-    }
-
-    function irDirecto(nombreServicio) {
-      sel.value = nombreServicio;
-      abrir("agenda");
-    }
-
-    function esReductores(obj) {
-      return obj === "Masajes reductores" || obj === "Moldear cuerpo";
-    }
-
-    function alCambiarCondicionFacial() {
-      const cond = document.getElementById("condicion-piel").value;
-      const lbl = document.getElementById("lbl-detalle-condicion");
-      const req = cond === "Sí, tengo una condición o alergia";
-      lbl.textContent = req
-        ? "Especifica enfermedad, alergias o medicamentos *"
-        : "Especifica enfermedad, alergias o medicamentos (opcional)";
-    }
-
-    function alCambiarEnfermedadReductores() {
-      const enf = document.getElementById("red-enfermedad").value;
-      const lbl = document.getElementById("lbl-red-detalle");
-      const req = Boolean(enf) && enf !== "Ninguna";
-      lbl.textContent = req
-        ? "Detalles, medicación o cirugías recientes *"
-        : "Detalles, medicación o cirugías recientes (opcional)";
-    }
-
-    function validarPaso1() {
-      const edad = Number(document.getElementById("edad").value);
-      const obj = document.getElementById("objetivo").value;
-      const ok = edad >= 12 && edad <= 100 && Boolean(obj);
-      document.getElementById("btn-next-1").disabled = !ok;
-      document.getElementById("msg-paso1").textContent = "";
-      return ok;
-    }
-
-    function validarPaso2() {
-      const obj = document.getElementById("objetivo").value;
-      const msg = document.getElementById("msg-paso2");
-      msg.textContent = "";
-
-      if (esReductores(obj)) {
-        const peso = Number(document.getElementById("red-peso").value);
-        const area = document.getElementById("red-area").value.trim();
-        const enf = document.getElementById("red-enfermedad").value;
-        const detalle = document.getElementById("red-detalle-salud").value.trim();
-
-        if (!(peso >= 35 && peso <= 250) || !area || !enf) {
-          msg.textContent = "Completa peso (kg), área a moldear y enfermedad o condición de salud.";
-          return false;
-        }
-        if (enf !== "Ninguna" && !detalle) {
-          msg.textContent = "Describe los detalles, medicación o cirugías de tu condición de salud.";
-          return false;
-        }
-        return true;
-      }
-
-      const tipoPiel = document.getElementById("tipo-piel").value;
-      const cond = document.getElementById("condicion-piel").value;
-      const detalleCond = document.getElementById("detalle-condicion").value.trim();
-
-      if (!tipoPiel) {
-        msg.textContent = "Selecciona cómo sientes tu piel habitualmente.";
-        return false;
-      }
-      if (!cond) {
-        msg.textContent = "Selecciona si tienes alguna condición o enfermedad en la piel.";
-        return false;
-      }
-      if (cond === "Sí, tengo una condición o alergia" && !detalleCond) {
-        msg.textContent = "Especifica tu condición, alergia o medicamento antes de continuar.";
-        return false;
-      }
-      return true;
-    }
-
-    function alCambiarObjetivo() {
-      const obj = document.getElementById("objetivo").value;
-      document.getElementById("diag").style.display = "none";
-      validarPaso1();
-      if (!obj) return;
-
-      const reductores = esReductores(obj);
-      document.getElementById("campos-perfil-facial").style.display = reductores ? "none" : "block";
-      document.getElementById("ficha-facial").style.display = reductores ? "none" : "block";
-      document.getElementById("ficha-reductores").style.display = reductores ? "block" : "none";
-
-      alCambiarCondicionFacial();
-      alCambiarEnfermedadReductores();
-
-      document.getElementById("lbl-foto").textContent = reductores
-        ? "3. Valoración visual · Foto del área que deseas mejorar"
-        : "3. Valoración visual · Foto de la zona";
+    function actualizarFicha() {
+      const s = SERVICIOS.find((x) => x.id === document.getElementById("servicio").value) || SERVICIOS[0];
+      document.getElementById("ficha-evaluacion").textContent = `Ficha de valoración (${s.tipo} · ${s.duracion} min)`;
+      document.getElementById("ficha-texto").value = s.ficha;
     }
 
     function irPaso(n) {
-      if (n > 1 && !validarPaso1()) {
-        document.getElementById("msg-paso1").textContent = "Ingresa una edad válida (12–100) y selecciona tu objetivo.";
-        return;
+      if (n > 1) {
+        const nombre = document.getElementById("nombre").value.trim();
+        const tel = document.getElementById("telefono").value.trim();
+        const edad = Number(document.getElementById("edad").value);
+        const obj = document.getElementById("objetivo").value.trim();
+        if (!nombre || !tel || !obj || edad < 12 || edad > 100) {
+          mostrarMsg("Completa nombre, teléfono, edad (12–100) y objetivo antes de continuar.", true);
+          return;
+        }
       }
-      if (n > 2 && !validarPaso2()) return;
-
-      [1, 2, 3].forEach(i => document.getElementById("step-" + i).classList.toggle("active", i === n));
-      const titulos = { 1: "Inicio", 2: "2. Antecedentes y ficha técnica", 3: "Valoración visual" };
-      document.getElementById("step-label").textContent = `Paso ${n} de 3 · ${titulos[n]}`;
-      document.getElementById("step-pct").textContent = `${Math.round((n / 3) * 100)}%`;
-      document.getElementById("progress-fill").style.width = `${Math.round((n / 3) * 100)}%`;
-    }
-
-    function renderInfoAgenda() {
-      const s = SERVICIOS.find(x => x.nombre === sel.value) || SERVICIOS[0];
-      document.getElementById("info-agenda").innerHTML = `
-        <strong>Valor:</strong> ${s.precio}<br>
-        <strong>Plan orientativo:</strong> ${s.sesiones} · <strong>Frecuencia:</strong> ${s.frecuencia}<br>
-        <span style="color:var(--muted)">${s.beneficios}</span>
-      `;
-      renderHorarios();
-    }
-
-    function verFoto(input, origen) {
-      const file = input.files?.[0];
-      const img = document.getElementById("preview");
-      const status = document.getElementById("media-status");
-      if (!file) {
-        fotoMeta = { archivo: null, origen: "" };
-        img.style.display = "none";
-        status.textContent = "Sin foto seleccionada aún.";
-        return;
+      if (n > 2) {
+        const cond = document.getElementById("condiciones").value;
+        const det = document.getElementById("condiciones-detalle").value.trim();
+        if (!cond) {
+          mostrarMsg("Selecciona si tienes enfermedades o condiciones de piel.", true);
+          return;
+        }
+        if (cond !== "Ninguna" && !det) {
+          mostrarMsg("Debes detallar tu condición de salud o tratamiento antes de continuar.", true);
+          return;
+        }
       }
-      fotoMeta = { archivo: file, origen };
-      img.src = URL.createObjectURL(file);
-      img.style.display = "block";
-      status.textContent = `Seleccionada (${origen}): ${file.name}`;
-    }
-
-    function analizarEncuesta(e) {
-      e.preventDefault();
-      document.getElementById("msg-paso3").textContent = "";
-      if (!validarPaso1()) { irPaso(1); return; }
-      if (!validarPaso2()) { irPaso(2); return; }
-
-      const edad = document.getElementById("edad").value;
-      const obj = document.getElementById("objetivo").value;
-      const tieneFoto = Boolean(fotoMeta.archivo);
-      const origenFoto = fotoMeta.origen || "No adjunta";
-      const diag = document.getElementById("diag");
-
-      if (esReductores(obj)) {
-        const peso = document.getElementById("red-peso").value;
-        const area = document.getElementById("red-area").value.trim();
-        const enfermedad = document.getElementById("red-enfermedad").value;
-        const detalleSalud = document.getElementById("red-detalle-salud").value.trim();
-        const sens = document.getElementById("red-sensibilidad").value;
-
-        const medidas = {
-          cintura: document.getElementById("red-cintura").value,
-          abdomenAlto: document.getElementById("red-abdomen-alto").value,
-          abdomenBajo: document.getElementById("red-abdomen-bajo").value,
-          cadera: document.getElementById("red-cadera").value,
-          musloDer: document.getElementById("red-muslo-der").value,
-          musloIzq: document.getElementById("red-muslo-izq").value,
-          otras: document.getElementById("red-otras-medidas").value.trim()
-        };
-        const resumenMedidas = [
-          medidas.cintura && `Cintura ${medidas.cintura} cm`,
-          medidas.abdomenAlto && `Abd. alto ${medidas.abdomenAlto} cm`,
-          medidas.abdomenBajo && `Abd. bajo ${medidas.abdomenBajo} cm`,
-          medidas.cadera && `Cadera ${medidas.cadera} cm`,
-          medidas.musloDer && `Muslo der. ${medidas.musloDer} cm`,
-          medidas.musloIzq && `Muslo izq. ${medidas.musloIzq} cm`,
-          medidas.otras
-        ].filter(Boolean).join(" · ") || "Sin registrar";
-
-        const srv = SERVICIOS.find(x => x.nombre === "Masajes reductores");
-        ultimaFicha = { tipo: "reductores", edad, peso, medidas, area, enfermedad, detalleSalud, sens, tieneFoto, origenFoto, recomendacion: srv.nombre };
-        sel.value = srv.nombre;
-
-        const alerta = (enfermedad !== "Ninguna" || detalleSalud)
-          ? `<div class="alerta"><strong>Validación en cabina:</strong> ${enfermedad}${detalleSalud ? " — " + detalleSalud : ""}.</div>` : "";
-
-        diag.style.display = "block";
-        diag.innerHTML = `
-          <strong>Servicio sugerido:</strong> ${srv.nombre} (${srv.min} min) — <strong>${srv.precio}</strong>
-          <div class="protocolo-box"><strong>Sesiones:</strong> ${srv.sesiones} · <strong>Frecuencia:</strong> ${srv.frecuencia}<br>${srv.beneficios}</div>
-          ${alerta}
-          <div class="ficha-resumen">Edad ${edad} · Peso ${peso} kg · Área: ${area} · Sensibilidad: ${sens} · Foto: ${tieneFoto ? origenFoto : "No"}<br><strong>Medidas:</strong> ${resumenMedidas}</div>
-          <button type="button" class="primary" style="width:100%;margin-top:12px" onclick="abrir('agenda')">Agendar Masajes reductores</button>
-        `;
-        return;
-      }
-
-      const tipoPiel = document.getElementById("tipo-piel").value;
-      const sens = document.getElementById("sensibilidad").value;
-      const rec = document.getElementById("reciente").value;
-      const condicion = document.getElementById("condicion-piel").value;
-      const detalleCond = document.getElementById("detalle-condicion").value.trim();
-      const derm = document.getElementById("dermatologo").value;
-      const sol = document.getElementById("sol").value;
-
-      let srvNombre = "Facial básica";
-      const precaucion = sens.startsWith("Alta") || rec === "Sí" || condicion.startsWith("Sí") || derm === "Sí";
-      if (obj === "manchas_deshidratacion") srvNombre = "Mesoterapia facial";
-      else if (precaucion) srvNombre = "Facial básica";
-      else {
-        const mapa = {
-          "Poros tapados / puntos negros": "Higiene facial profunda",
-          "Manchas / renovación": "Peeling químico",
-          "Brillo para evento": "Porcelanización facial",
-          "Textura / cicatrices leves": "Micropunción con Dermapen",
-          "Hidratación profunda": "Mesoterapia facial",
-          "Rugosidad localizada": "Pasta ácida"
-        };
-        srvNombre = mapa[obj] || "Facial básica";
-      }
-
-      const srv = SERVICIOS.find(x => x.nombre === srvNombre) || SERVICIOS[0];
-      ultimaFicha = { tipo: "facial", edad, tipoPiel, objetivo: obj, sensibilidad: sens, rec, condicion, detalleCond, derm, sol, tieneFoto, origenFoto, recomendacion: srv.nombre };
-      sel.value = srv.nombre;
-
-      const alerta = (condicion.startsWith("Sí") || detalleCond)
-        ? `<div class="alerta"><strong>Condición reportada:</strong> ${condicion}${detalleCond ? " — " + detalleCond : ""}.</div>` : "";
-
-      diag.style.display = "block";
-      diag.innerHTML = `
-        <strong>Recomendación:</strong> ${srv.nombre} (${srv.min} min) — <strong>${srv.precio}</strong>
-        <div class="protocolo-box"><strong>Sesiones:</strong> ${srv.sesiones} · <strong>Frecuencia:</strong> ${srv.frecuencia}<br>${srv.beneficios}</div>
-        ${alerta}
-        <div class="ficha-resumen">Edad ${edad} · Piel: ${tipoPiel} · Sensibilidad: ${sens} · Condición: ${condicion}${detalleCond ? ` (${detalleCond})` : ""} · Foto: ${tieneFoto ? origenFoto : "No"}</div>
-        <button type="button" class="primary" style="width:100%;margin-top:12px" onclick="abrir('agenda')">Agendar este servicio</button>
-      `;
-    }
-
-    function renderHorarios() {
-      const dia = document.getElementById("dia").value;
-      const srvName = sel.value;
-      const dur = (SERVICIOS.find(s => s.nombre === srvName) || { min: 60 }).min;
-      const citas = JSON.parse(localStorage.getItem("identiva_citas") || "[]").filter(c => c.dia === dia);
-      const cont = document.getElementById("horarios");
-      cont.innerHTML = "";
-      horaElegida = "";
-      if (!dia) { cont.innerHTML = "<small style='color:var(--muted)'>Selecciona un día.</small>"; return; }
-
-      SLOTS.forEach(h => {
-        const [hh, mm] = h.split(":").map(Number);
-        const start = hh * 60 + mm;
-        const end = start + dur;
-        const ocupado = citas.some(c => start < c.endMin && end > c.startMin);
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.textContent = ocupado ? `${h} (Ocupado)` : h;
-        btn.disabled = ocupado;
-        btn.onclick = () => {
-          cont.querySelectorAll("button").forEach(b => b.classList.remove("active"));
-          btn.classList.add("active");
-          horaElegida = h;
-        };
-        cont.appendChild(btn);
+      ocultarMsg();
+      [1, 2, 3].forEach((i) => {
+        document.getElementById(`paso-${i}`).classList.toggle("hidden", i !== n);
+        document.getElementById(`pill-${i}`).classList.toggle("active", i === n);
       });
     }
 
-    async function guardarCita() {
+    function toggleDetalleCondiciones() {
+      const cond = document.getElementById("condiciones").value;
+      const wrap = document.getElementById("wrap-detalle-condiciones");
+      const det = document.getElementById("condiciones-detalle");
+      const requiere = cond !== "" && cond !== "Ninguna";
+      wrap.classList.toggle("hidden", !requiere);
+      det.required = requiere;
+    }
+
+    function manejarArchivos(e) {
+      const files = Array.from(e.target.files || []);
+      files.forEach((f) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          fotosAdjuntas.push({ name: f.name, dataUrl: reader.result });
+          renderFotos();
+        };
+        reader.readAsDataURL(f);
+      });
+    }
+
+    function renderFotos() {
+      const box = document.getElementById("preview-fotos");
+      box.innerHTML = "";
+      fotosAdjuntas.forEach((f) => {
+        const img = document.createElement("img");
+        img.src = f.dataUrl;
+        img.alt = f.name;
+        box.appendChild(img);
+      });
+    }
+
+    async function cargarDisponibilidad() {
       const dia = document.getElementById("dia").value;
-      const nom = document.getElementById("nombre").value.trim();
-      const srv = SERVICIOS.find(s => s.nombre === sel.value) || SERVICIOS[0];
-      const msg = document.getElementById("msg-agenda");
-      if (!dia || !horaElegida || !nom) {
-        msg.className = "msg error";
-        msg.textContent = "Completa día, horario y nombre.";
-        return;
-      }
-      const [hh, mm] = horaElegida.split(":").map(Number);
-      const startMin = hh * 60 + mm;
-      const endMin = startMin + srv.min;
-      const cita = { nombre: nom, servicio: srv.nombre, precio: srv.precio, dia, hora: horaElegida, startMin, endMin, ficha: ultimaFicha, creada: new Date().toISOString() };
+      const s = SERVICIOS.find((x) => x.id === document.getElementById("servicio").value) || SERVICIOS[0];
+      const wrap = document.getElementById("slots-wrap");
+      document.getElementById("hora").value = "";
+      if (!dia) return;
 
-      const citas = JSON.parse(localStorage.getItem("identiva_citas") || "[]");
-      citas.push(cita);
-      localStorage.setItem("identiva_citas", JSON.stringify(citas));
-
-      if (CALENDAR_WEBHOOK) {
-        try { await fetch(CALENDAR_WEBHOOK, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(cita) }); } catch {}
-      }
-      msg.className = "msg";
-      msg.textContent = `Reserva registrada: ${srv.nombre} — ${srv.precio} (${srv.min} min) el ${dia} a las ${horaElegida}.`;
-      renderHorarios();
-    }
-
-    function renderReservas() {
-      const citas = JSON.parse(localStorage.getItem("identiva_citas") || "[]");
-      const cont = document.getElementById("lista-reservas");
-      document.getElementById("json-out").style.display = "none";
-      if (!citas.length) {
-        cont.innerHTML = "<p style='color:var(--muted);font-size:13px'>No hay reservas guardadas en este dispositivo.</p>";
-        return;
-      }
-      cont.innerHTML = citas.slice().reverse().map(c => {
-        const f = c.ficha;
-        let fichaTxt = "Sin encuesta previa";
-        if (f?.tipo === "reductores") {
-          const m = f.medidas || {};
-          const med = [m.cintura && `Cint ${m.cintura}`, m.abdomenAlto && `AbdA ${m.abdomenAlto}`, m.abdomenBajo && `AbdB ${m.abdomenBajo}`, m.cadera && `Cad ${m.cadera}`, m.musloDer && `MD ${m.musloDer}`, m.musloIzq && `MI ${m.musloIzq}`, m.otras].filter(Boolean).join(", ");
-          fichaTxt = `Ficha corporal · Edad ${f.edad} · ${f.peso} kg · Área: ${f.area} · Salud: ${f.enfermedad}${f.detalleSalud ? ` (${f.detalleSalud})` : ""}${med ? " · Medidas: " + med : ""} · Foto: ${f.tieneFoto ? f.origenFoto : "No"}`;
-        } else if (f?.tipo === "facial") {
-          fichaTxt = `Ficha facial · Edad ${f.edad} · Piel: ${f.tipoPiel} · Condición: ${f.condicion}${f.detalleCond ? ` (${f.detalleCond})` : ""} · Foto: ${f.tieneFoto ? f.origenFoto : "No"}`;
+      wrap.textContent = "Consultando disponibilidad...";
+      try {
+        const url = `${CALENDAR_WEBHOOK}?action=availability&date=${encodeURIComponent(dia)}&duration=${s.duracion}`;
+        const res = await fetch(url);
+        const data = await res.json();
+        if (!data.ok) {
+          wrap.textContent = data.error || "No se pudo consultar disponibilidad.";
+          return;
         }
-        return `
-          <div class="cita-card">
-            <strong>${c.nombre}</strong> — ${c.servicio} (${c.precio || "—"})<br>
-            <span style="color:var(--muted)">${c.dia} · ${c.hora}</span><br>
-            <div style="margin-top:6px;font-size:12px">${fichaTxt}</div>
-          </div>
-        `;
-      }).join("");
+        if (!data.slots || data.slots.length === 0) {
+          wrap.textContent = "Sin horarios hábiles disponibles ese día.";
+          return;
+        }
+        wrap.innerHTML = "";
+        data.slots.forEach((h) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "slot";
+          btn.textContent = h;
+          btn.onclick = () => {
+            document.querySelectorAll(".slot").forEach((el) => el.classList.remove("selected"));
+            btn.classList.add("selected");
+            document.getElementById("hora").value = h;
+          };
+          wrap.appendChild(btn);
+        });
+      } catch (err) {
+        wrap.textContent = "Error al consultar el calendario.";
+      }
     }
 
-    function exportarJSON() {
-      const raw = localStorage.getItem("identiva_citas") || "[]";
-      const out = document.getElementById("json-out");
-      out.textContent = JSON.stringify(JSON.parse(raw), null, 2);
-      out.style.display = "block";
+    async function enviarReserva(e) {
+      e.preventDefault();
+      const s = SERVICIOS.find((x) => x.id === document.getElementById("servicio").value) || SERVICIOS[0];
+      const cond = document.getElementById("condiciones").value;
+      const det = document.getElementById("condiciones-detalle").value.trim();
+      const hora = document.getElementById("hora").value;
+
+      if (cond !== "Ninguna" && !det) {
+        mostrarMsg("Completa el detalle obligatorio de tu condición de piel/salud.", true);
+        return;
+      }
+      if (!hora) {
+        mostrarMsg("Selecciona un horario disponible antes de confirmar.", true);
+        return;
+      }
+
+      const payload = {
+        nombre: document.getElementById("nombre").value.trim(),
+        telefono: document.getElementById("telefono").value.trim(),
+        edad: Number(document.getElementById("edad").value),
+        servicio: s.nombre,
+        precio: s.precio,
+        duracion: s.duracion,
+        objetivo: document.getElementById("objetivo").value.trim(),
+        condiciones: cond,
+        condicionesDetalle: cond === "Ninguna" ? "Ninguna" : `${cond}: ${det}`,
+        notas: document.getElementById("notas").value.trim(),
+        dia: document.getElementById("dia").value,
+        hora: hora,
+        fotosCount: fotosAdjuntas.length
+      };
+
+      const btn = document.getElementById("btn-submit");
+      btn.disabled = true;
+      btn.textContent = "Agendando...";
+
+      try {
+        const res = await fetch(CALENDAR_WEBHOOK, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!data.ok) {
+          mostrarMsg(data.error || "No se pudo crear la cita en Google Calendar.", true);
+        } else {
+          guardarLocal({ ...payload, estado: "Sincronizada" });
+          mostrarMsg("Cita confirmada y guardada en Google Calendar.", false);
+          cargarDisponibilidad();
+        }
+      } catch (err) {
+        mostrarMsg("Error de red al enviar la reserva.", true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Confirmar reserva";
+      }
     }
 
-    function borrarReservas() {
-      if (!confirm("¿Borrar todas las reservas guardadas en este navegador?")) return;
-      localStorage.removeItem("identiva_citas");
-      renderReservas();
+    function guardarLocal(item) {
+      const lista = JSON.parse(localStorage.getItem("identiva_reservas") || "[]");
+      lista.unshift(item);
+      localStorage.setItem("identiva_reservas", JSON.stringify(lista));
     }
+
+    function abrirAdmin() {
+      const clave = prompt("Ingresa la clave de administración:");
+      if (clave !== "identiva2026") {
+        if (clave !== null) alert("Clave incorrecta.");
+        return;
+      }
+      const lista = JSON.parse(localStorage.getItem("identiva_reservas") || "[]");
+      const tbody = document.getElementById("tabla-reservas");
+      tbody.innerHTML = lista.length
+        ? lista.map((r) => `<tr><td>${r.dia}</td><td>${r.hora}</td><td>${r.nombre}</td><td>${r.telefono}</td><td>${r.servicio}</td><td>${r.estado}</td></tr>`).join("")
+        : `<tr><td colspan="6">Sin reservas locales registradas.</td></tr>`;
+      const sec = document.getElementById("sec-admin");
+      sec.classList.remove("hidden");
+      sec.scrollIntoView({ behavior: "smooth" });
+    }
+
+    function mostrarMsg(texto, esError) {
+      const el = document.getElementById("estado-msg");
+      el.textContent = texto;
+      el.className = `msg ${esError ? "err" : "ok"}`;
+    }
+
+    function ocultarMsg() {
+      const el = document.getElementById("estado-msg");
+      el.className = "msg";
+      el.textContent = "";
+    }
+
+    init();
   </script>
 </body>
 </html>
