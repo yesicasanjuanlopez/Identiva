@@ -404,15 +404,21 @@
 
           <label class="q-label" for="modalidad-agenda" style="margin-top:14px">Modalidad de atención</label>
           <select id="modalidad-agenda" onchange="cambiarModalidadAgenda()">
-            <option value="sede">Caribe Verde · Conjunto Bonavento (sin costo adicional)</option>
-            <option value="domicilio">A domicilio (+$20.000 COP)</option>
+            <option value="sede">Cabina · Caribe Verde, Conjunto Bonavento</option>
+            <option value="domicilio">A domicilio</option>
           </select>
 
           <div id="wrap-direccion-domicilio" style="display:none;margin-top:12px">
-            <label class="q-label" for="direccion-domicilio">Dirección para domicilio</label>
+            <label class="q-label" for="ciudad-domicilio">Ciudad o municipio</label>
+            <select id="ciudad-domicilio" onchange="actualizarPoliticaEnVivo(); renderInfoAgenda();">
+              <option value="Barranquilla">Barranquilla</option>
+              <option value="Otro">Fuera de Barranquilla</option>
+            </select>
+
+            <label class="q-label" for="direccion-domicilio" style="margin-top:12px">Dirección para domicilio</label>
             <input
               id="direccion-domicilio"
-              placeholder="Barrio, conjunto, torre/apto o referencia en Barranquilla"
+              placeholder="Barrio, conjunto, torre/apto o ciudad y referencia"
               oninput="actualizarPoliticaEnVivo()"
             />
           </div>
@@ -433,12 +439,6 @@
 
           <label class="q-label" for="celular" style="margin-top:14px">Número de celular (WhatsApp)</label>
           <input id="celular" type="tel" placeholder="Ej: 3001234567" />
-
-          <label class="q-label" for="estado-anticipo" style="margin-top:14px">Estado del anticipo (30%)</label>
-          <select id="estado-anticipo">
-            <option value="Pendiente de pago">Pendiente de pago (agendar y confirmar por WhatsApp)</option>
-            <option value="Pagado">Anticipo 30% pagado</option>
-          </select>
 
           <button id="btn-confirmar-reserva" type="button" class="primary" style="width:100%;margin-top:16px" onclick="guardarCita()">Confirmar reserva</button>
           <div id="msg-agenda" class="msg"></div>
@@ -482,7 +482,7 @@
     const ANTICIPO_PCT = 0.30;
 
     const POLITICA_ANTICIPO_BASE =
-      "Para confirmar tu cita y reservar tu espacio, te solicitamos el abono del 30% del valor de la sesión una vez agendada. Por tratarse de una atención personalizada —en Caribe Verde · Conjunto Bonavento sin recargo adicional o a domicilio con un adicional de $20.000 COP—, este anticipo no es reembolsable, ya que el horario se habilita exclusivamente para ti. Una vez registrada tu solicitud, te llegará un mensaje a WhatsApp con la confirmación de tu cita y los medios de pago; por ese mismo canal podrás resolver cualquier duda o consulta que tengas.";
+      "Para confirmar tu cita y reservar tu espacio, te solicitamos el abono del 30% del valor de la sesión una vez agendada. Atendemos en cabina en Caribe Verde, Conjunto Bonavento, o a domicilio ($20.000 COP en Barranquilla; fuera de la ciudad sujeto a la dirección elegida). Este anticipo no es reembolsable, ya que el horario se habilita exclusivamente para ti. Una vez registrada tu solicitud, te llegará un mensaje a WhatsApp con la confirmación de tu cita y los medios de pago; por ese mismo canal podrás resolver cualquier duda o consulta que tengas.";
 
     const SERVICIOS = [
       { nombre: "Facial básica", min: 60, sesiones: "1 a 3 sesiones (mantenimiento)", frecuencia: "Cada 3–4 semanas", beneficios: "Limpieza suave, hidratación superficial y descanso para pieles sensibles o primerizas." },
@@ -588,16 +588,26 @@
       return h * 60 + m;
     }
 
+    function esDomicilioBarranquilla() {
+      const ciudad = document.getElementById("ciudad-domicilio")?.value || "Barranquilla";
+      return ciudad === "Barranquilla";
+    }
+
     function obtenerTextoPoliticaReserva() {
       const esDom = modalidadAtencion === "domicilio";
       const dirInput = (document.getElementById("direccion-domicilio")?.value || "").trim();
       if (!esDom) return POLITICA_ANTICIPO_BASE;
 
+      const enBquilla = esDomicilioBarranquilla();
+      const tarifaTxt = enBquilla
+        ? "con un valor de $20.000 COP por ser en Barranquilla"
+        : "sujeto a confirmación y valor según la dirección elegida fuera de Barranquilla";
+
       const lugarDom = dirInput
         ? `a domicilio en ${dirInput}`
         : "a domicilio (indica tu dirección completa)";
 
-      return `Para confirmar tu cita y reservar tu espacio, te solicitamos el abono del 30% del valor de la sesión una vez agendada. Tu atención será ${lugarDom} (+$20.000 COP). Este anticipo no es reembolsable, ya que el horario se habilita exclusivamente para ti. Una vez registrada tu solicitud, te llegará un mensaje a WhatsApp con la confirmación de tu cita y los medios de pago; por ese mismo canal podrás resolver cualquier duda o consulta que tengas.`;
+      return `Para confirmar tu cita y reservar tu espacio, te solicitamos el abono del 30% del valor de la sesión una vez agendada. Tu atención será ${lugarDom} (${tarifaTxt}). Este anticipo no es reembolsable, ya que el horario se habilita exclusivamente para ti. Una vez registrada tu solicitud, te llegará un mensaje a WhatsApp con la confirmación de tu cita y los medios de pago; por ese mismo canal podrás resolver cualquier duda o consulta que tengas.`;
     }
 
     function actualizarPoliticaEnVivo() {
@@ -801,12 +811,15 @@
       const s = SERVICIOS.find(x => x.nombre === sel?.value) || SERVICIOS[0];
       const info = document.getElementById("info-agenda");
       const esDom = modalidadAtencion === "domicilio";
-      const lugarTxt = esDom
-        ? `A domicilio (recargo adicional de ${formatoCOP(RECARGO_DOMICILIO)})`
-        : "Caribe Verde · Conjunto Bonavento";
+      const enBquilla = esDom && esDomicilioBarranquilla();
+      const lugarTxt = !esDom
+        ? "Cabina · Caribe Verde, Conjunto Bonavento"
+        : enBquilla
+          ? `A domicilio en Barranquilla (${formatoCOP(RECARGO_DOMICILIO)})`
+          : "A domicilio (sujeto a dirección)";
 
       const precioBase = Number(s.precio || 0);
-      const recargo = esDom ? RECARGO_DOMICILIO : 0;
+      const recargo = enBquilla ? RECARGO_DOMICILIO : 0;
       const totalEstimado = precioBase + recargo;
       const anticipo30 = Math.round(precioBase * ANTICIPO_PCT);
 
@@ -1065,8 +1078,8 @@
       const nombre = (document.getElementById("nombre")?.value || "").trim();
       const celular = (document.getElementById("celular")?.value || "").replace(/\D/g, "");
       const modalidad = document.getElementById("modalidad-agenda")?.value || "sede";
+      const ciudadDom = document.getElementById("ciudad-domicilio")?.value || "Barranquilla";
       const direccion = (document.getElementById("direccion-domicilio")?.value || "").trim();
-      const estadoAnticipo = document.getElementById("estado-anticipo")?.value || "Pendiente de pago";
 
       if (msg) msg.className = "msg error";
       if (!dia) { if (msg) msg.textContent = "Selecciona un día."; return; }
@@ -1083,13 +1096,14 @@
       const btn = document.getElementById("btn-confirmar-reserva");
       if (btn) { btn.disabled = true; btn.textContent = "Confirmando..."; }
 
+      const esDom = modalidad === "domicilio";
+      const enBquilla = esDom && ciudadDom === "Barranquilla";
       const precioBase = Number(s.precio || 0);
-      const recargoDom = modalidad === "domicilio" ? RECARGO_DOMICILIO : 0;
+      const recargoDom = enBquilla ? RECARGO_DOMICILIO : 0;
       const anticipo30 = Math.round(precioBase * ANTICIPO_PCT);
+      const estadoAnticipo = "Pendiente de pago";
       const observacionPago =
-        estadoAnticipo === "Pagado"
-          ? "Anticipo del 30% pagado (no reembolsable)."
-          : "Pendiente de pago del anticipo del 30% (no reembolsable); confirmar medios de pago por WhatsApp.";
+        "Pendiente de pago del anticipo del 30% (no reembolsable); confirmar medios de pago por WhatsApp. Solo administración puede marcarlo como Pagado.";
 
       const payload = {
         servicio,
@@ -1100,8 +1114,10 @@
         estado_anticipo: estadoAnticipo,
         observacion_pago: observacionPago,
         modalidad,
+        ciudad_domicilio: esDom ? ciudadDom : "Barranquilla",
         recargo_domicilio: recargoDom,
-        direccion: modalidad === "domicilio" ? direccion : "Caribe Verde, Conjunto Bonavento",
+        recargo_sujeto_a_direccion: esDom && !enBquilla,
+        direccion: esDom ? direccion : "Cabina · Caribe Verde, Conjunto Bonavento",
         dia,
         hora: horaElegida,
         nombre,
@@ -1133,7 +1149,6 @@
           msg.className = "msg";
           msg.textContent =
             `Reserva confirmada para ${nombre} (${dia} · ${horaElegida}). ` +
-            `Estado anticipo: ${estadoAnticipo}. ` +
             (anticipo30 > 0 ? `Abono 30% no reembolsable: ${formatoCOP(anticipo30)}. ` : "") +
             `Lugar: ${payload.direccion}. Te llegará un mensaje a WhatsApp con la confirmación y los medios de pago; por ese mismo medio puedes consultar tus dudas.`;
         }
@@ -1145,6 +1160,18 @@
       }
     }
 
+    function alternarPagoReserva(idx) {
+      const lista = obtenerReservas();
+      if (!lista[idx]) return;
+      const esPagado = lista[idx].estado_anticipo === "Pagado";
+      lista[idx].estado_anticipo = esPagado ? "Pendiente de pago" : "Pagado";
+      lista[idx].observacion_pago = esPagado
+        ? "Pendiente de pago del anticipo del 30% (no reembolsable); confirmar medios de pago por WhatsApp."
+        : "Anticipo del 30% pagado (no reembolsable) — actualizado por administración.";
+      localStorage.setItem("identiva_reservas", JSON.stringify(lista));
+      renderReservas();
+    }
+
     function renderReservas() {
       const cont = document.getElementById("lista-reservas");
       if (!cont) return;
@@ -1153,15 +1180,27 @@
         cont.innerHTML = `<div class="cita-card" style="color:var(--muted)">No hay reservas guardadas en este dispositivo.</div>`;
         return;
       }
-      cont.innerHTML = lista.map(r => `
-        <div class="cita-card">
-          <strong>${r.servicio}</strong> · ${r.dia} (${r.hora})<br>
-          Modalidad: ${r.modalidad === "domicilio" ? `Domicilio (+${formatoCOP(r.recargo_domicilio || RECARGO_DOMICILIO)})` : "Bonavento"}<br>
-          ${r.direccion ? `Lugar: ${r.direccion}<br>` : ""}
-          Observación pago: <strong>${r.estado_anticipo || "Pendiente de pago"}</strong> — ${r.observacion_pago || "Anticipo del 30% no reembolsable."}<br>
-          Cliente: ${r.nombre} · Celular: ${r.telefono || "—"}
-        </div>
-      `).join("");
+      cont.innerHTML = lista.map((r, idx) => {
+        const esDom = r.modalidad === "domicilio";
+        const modTxt = !esDom
+          ? "Cabina · Bonavento"
+          : r.recargo_sujeto_a_direccion
+            ? "Domicilio (sujeto a dirección)"
+            : `Domicilio Barranquilla (+${formatoCOP(r.recargo_domicilio || RECARGO_DOMICILIO)})`;
+        const esPagado = r.estado_anticipo === "Pagado";
+        return `
+          <div class="cita-card">
+            <strong>${r.servicio}</strong> · ${r.dia} (${r.hora})<br>
+            Modalidad: ${modTxt}<br>
+            ${r.direccion ? `Lugar: ${r.direccion}<br>` : ""}
+            Observación pago: <strong>${r.estado_anticipo || "Pendiente de pago"}</strong> — ${r.observacion_pago || "Anticipo del 30% no reembolsable."}<br>
+            Cliente: ${r.nombre} · Celular: ${r.telefono || "—"}<br>
+            <button type="button" class="mini ghost" style="margin-top:8px" onclick="alternarPagoReserva(${idx})">
+              Marcar como ${esPagado ? "Pendiente de pago" : "Pagado"}
+            </button>
+          </div>
+        `;
+      }).join("");
     }
 
     function exportarJSON() {
