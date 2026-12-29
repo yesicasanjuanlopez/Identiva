@@ -124,6 +124,7 @@
       font-size: 14px;
       line-height: 1.55;
     }
+    .diag-hero { font-size: 18px; font-weight: 700; color: var(--forest); margin-top: 4px; }
     .protocolo-box {
       margin-top: 10px;
       padding: 12px 14px;
@@ -141,17 +142,9 @@
       color: var(--warn-ink);
       font-size: 13px;
     }
-    .politica-lista {
-      margin: 6px 0 0;
-      padding-left: 18px;
-      list-style-type: disc;
-    }
-    .politica-lista li {
-      margin-bottom: 5px;
-    }
-    .politica-lista li:last-child {
-      margin-bottom: 0;
-    }
+    .politica-lista { margin: 6px 0 0; padding-left: 18px; list-style-type: disc; }
+    .politica-lista li { margin-bottom: 5px; }
+    .politica-lista li:last-child { margin-bottom: 0; }
 
     .filter-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
     .srv-card, .cita-card {
@@ -162,6 +155,25 @@
       background: rgba(252, 251, 249, 0.96);
       font-size: 13px;
       line-height: 1.5;
+    }
+    .cita-card.clickable { cursor: pointer; transition: border-color .15s ease, box-shadow .15s ease; }
+    .cita-card.clickable:hover { border-color: var(--forest); box-shadow: 0 4px 14px rgba(30, 41, 35, 0.08); }
+    .encuesta-detalle {
+      margin-top: 10px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--forest-soft);
+      border: 1px solid #d4dfd8;
+      font-size: 12.5px;
+      line-height: 1.55;
+    }
+    .encuesta-foto {
+      margin-top: 8px;
+      max-height: 190px;
+      width: 100%;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 1px solid #c9d6cd;
     }
     .srv-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
     .srv-badge {
@@ -215,7 +227,7 @@
         <div id="debug-error" class="msg error" style="display:none"></div>
       </header>
 
-      <!-- PANEL ENCUESTA (2 PASOS · FOTO INTEGRADA) -->
+      <!-- PANEL ENCUESTA -->
       <section id="panel-encuesta" class="panel">
         <div class="panel-head">
           <h2 class="panel-title">Realizar encuesta / Asesórame</h2>
@@ -381,7 +393,7 @@
 
             <div class="step-actions">
               <button type="button" class="ghost" onclick="irPaso(1)">Atrás</button>
-              <button type="submit" class="primary">Analizar y generar ficha</button>
+              <button id="btn-analizar-ia" type="submit" class="primary">Analizar con IA y generar ficha</button>
             </div>
           </div>
         </form>
@@ -427,11 +439,7 @@
             </select>
 
             <label class="q-label" for="direccion-domicilio" style="margin-top:12px">Dirección para domicilio</label>
-            <input
-              id="direccion-domicilio"
-              placeholder="Barrio, conjunto, torre/apto o ciudad y referencia"
-              oninput="actualizarPoliticaEnVivo()"
-            />
+            <input id="direccion-domicilio" placeholder="Barrio, conjunto, torre/apto o ciudad y referencia" oninput="actualizarPoliticaEnVivo()" />
           </div>
 
           <div id="info-agenda" class="protocolo-box"></div>
@@ -456,7 +464,7 @@
         </div>
       </section>
 
-      <!-- PANEL RESERVAS GUARDADAS (DISPOSITIVO) -->
+      <!-- PANEL RESERVAS GUARDADAS -->
       <section id="panel-reservas" class="panel">
         <div class="panel-head">
           <h2 class="panel-title">Reservas guardadas</h2>
@@ -522,6 +530,9 @@
     let filtroActual = "todos";
     let slotsDisponiblesBackend = new Set();
     let fotoActual = null;
+    let fotoComprimida = null; // { dataUrl, base64, mime, nombre }
+    let analisisFotoActual = null;
+    let reservaAbiertaIdx = null;
     let sel = null;
     let renderSeq = 0;
     let modalidadAtencion = "sede";
@@ -542,41 +553,25 @@
 
     function formatoCOP(valor) {
       return new Intl.NumberFormat("es-CO", {
-        style: "currency",
-        currency: "COP",
-        maximumFractionDigits: 0
+        style: "currency", currency: "COP", maximumFractionDigits: 0
       }).format(valor);
     }
 
     function hoyISO() {
       const partes = new Intl.DateTimeFormat("en-CA", {
-        timeZone: "America/Bogota",
-        year: "numeric",
-        month: "2-digit",
-        day: "2-digit"
+        timeZone: "America/Bogota", year: "numeric", month: "2-digit", day: "2-digit"
       }).formatToParts(new Date());
-      const y = partes.find(p => p.type === "year")?.value || "";
-      const m = partes.find(p => p.type === "month")?.value || "";
-      const d = partes.find(p => p.type === "day")?.value || "";
-      return `${y}-${m}-${d}`;
+      return `${partes.find(p => p.type === "year")?.value || ""}-${partes.find(p => p.type === "month")?.value || ""}-${partes.find(p => p.type === "day")?.value || ""}`;
     }
 
     function ahoraBogotaMinutos() {
       const partes = new Intl.DateTimeFormat("en-GB", {
-        timeZone: "America/Bogota",
-        hour: "2-digit",
-        minute: "2-digit",
-        hour12: false
+        timeZone: "America/Bogota", hour: "2-digit", minute: "2-digit", hour12: false
       }).formatToParts(new Date());
-      const h = Number(partes.find(p => p.type === "hour")?.value || 0);
-      const m = Number(partes.find(p => p.type === "minute")?.value || 0);
-      return h * 60 + m;
+      return Number(partes.find(p => p.type === "hour")?.value || 0) * 60 + Number(partes.find(p => p.type === "minute")?.value || 0);
     }
 
-    function esFechaPasada(isoDate) {
-      if (!isoDate) return false;
-      return isoDate < hoyISO();
-    }
+    function esFechaPasada(isoDate) { return Boolean(isoDate) && isoDate < hoyISO(); }
 
     function esHoraPasada(dia, hhmm) {
       if (!dia || !hhmm) return false;
@@ -587,8 +582,7 @@
 
     function normHora(h) {
       const m = String(h || "").trim().match(/^(\d{1,2}):(\d{2})/);
-      if (!m) return "";
-      return `${m[1].padStart(2, "0")}:${m[2]}`;
+      return m ? `${m[1].padStart(2, "0")}:${m[2]}` : "";
     }
 
     function parseMinutos(hhmm) {
@@ -597,8 +591,7 @@
     }
 
     function esDomicilioBarranquilla() {
-      const ciudad = document.getElementById("ciudad-domicilio")?.value || "Barranquilla";
-      return ciudad === "Barranquilla";
+      return (document.getElementById("ciudad-domicilio")?.value || "Barranquilla") === "Barranquilla";
     }
 
     function obtenerPuntosPoliticaReserva() {
@@ -607,7 +600,6 @@
       const puntos = [
         "Para confirmar tu cita y reservar tu espacio, te solicitamos el abono del 30% del valor de la sesión una vez agendada."
       ];
-
       if (esDom) {
         const enBquilla = esDomicilioBarranquilla();
         const lugarDom = dirInput ? `en ${dirInput}` : "(indica tu dirección completa)";
@@ -618,49 +610,36 @@
       } else {
         puntos.push("Atención en cabina en Caribe Verde, Conjunto Bonavento.");
       }
-
       puntos.push("Este anticipo no es reembolsable, ya que el horario se habilita exclusivamente para ti.");
       puntos.push("Una vez registrada tu solicitud, te llegará un mensaje a WhatsApp con la confirmación de tu cita y los medios de pago; por ese mismo canal podrás resolver cualquier duda o consulta que tengas.");
-
       return puntos;
     }
 
-    function obtenerTextoPoliticaReserva() {
-      return obtenerPuntosPoliticaReserva().join(" ");
-    }
+    function obtenerTextoPoliticaReserva() { return obtenerPuntosPoliticaReserva().join(" "); }
 
     function actualizarPoliticaEnVivo() {
       const ul = document.getElementById("politica-reserva-lista");
-      if (!ul) return;
-      const puntos = obtenerPuntosPoliticaReserva();
-      ul.innerHTML = puntos.map(p => `<li>${p}</li>`).join("");
+      if (ul) ul.innerHTML = obtenerPuntosPoliticaReserva().map(p => `<li>${p}</li>`).join("");
     }
 
     function cambiarModalidadAgenda() {
-      const selMod = document.getElementById("modalidad-agenda");
-      modalidadAtencion = selMod?.value || "sede";
+      modalidadAtencion = document.getElementById("modalidad-agenda")?.value || "sede";
       const wrapDir = document.getElementById("wrap-direccion-domicilio");
-      if (wrapDir) {
-        wrapDir.style.display = modalidadAtencion === "domicilio" ? "block" : "none";
-      }
+      if (wrapDir) wrapDir.style.display = modalidadAtencion === "domicilio" ? "block" : "none";
       renderInfoAgenda();
     }
 
     function filtrarServicios(tipo) {
       filtroActual = tipo;
       ["todos", "encuesta", "directa"].forEach(t => {
-        const b = document.getElementById("flt-" + t);
-        if (b) b.classList.toggle("active", t === tipo);
+        document.getElementById("flt-" + t)?.classList.toggle("active", t === tipo);
       });
       const cont = document.getElementById("lista-servicios");
       if (!cont) return;
       cont.innerHTML = "";
-
       SERVICIOS.filter(s => {
         const req = CON_ENCUESTA.has(s.nombre);
-        if (tipo === "encuesta") return req;
-        if (tipo === "directa") return !req;
-        return true;
+        return tipo === "encuesta" ? req : tipo === "directa" ? !req : true;
       }).forEach(s => {
         const req = CON_ENCUESTA.has(s.nombre);
         const card = document.createElement("div");
@@ -695,8 +674,7 @@
       ["encuesta", "agenda", "servicios", "reservas"].forEach(p => {
         const el = document.getElementById("panel-" + p);
         if (el) el.style.display = p === panel ? "block" : "none";
-        const btn = document.getElementById("btn-" + p);
-        if (btn) btn.classList.toggle("active", p === panel);
+        document.getElementById("btn-" + p)?.classList.toggle("active", p === panel);
       });
       if (panel === "servicios") filtrarServicios(filtroActual);
       if (panel === "agenda") {
@@ -715,14 +693,12 @@
       ["encuesta", "agenda", "servicios", "reservas"].forEach(p => {
         const el = document.getElementById("panel-" + p);
         if (el) el.style.display = "none";
-        const btn = document.getElementById("btn-" + p);
-        if (btn) btn.classList.remove("active");
+        document.getElementById("btn-" + p)?.classList.remove("active");
       });
     }
 
     function abrirReservasConClave() {
-      const clave = prompt("Ingresa la clave de administración:");
-      if (clave !== CLAVE_PANEL) {
+      if (prompt("Ingresa la clave de administración:") !== CLAVE_PANEL) {
         alert("Clave incorrecta.");
         return;
       }
@@ -730,13 +706,24 @@
     }
 
     function irDirecto(nombreServicio) {
-      if (sel) sel.value = nombreServicio;
+      if (!sel) sel = document.getElementById("servicio-agenda");
+      if (sel) {
+        const existe = Array.from(sel.options).some(o => o.value === nombreServicio);
+        if (!existe) {
+          const s = SERVICIOS.find(x => x.nombre === nombreServicio);
+          const opt = document.createElement("option");
+          opt.value = nombreServicio;
+          opt.textContent = s ? `${s.nombre} (${s.min} min)` : nombreServicio;
+          sel.appendChild(opt);
+        }
+        sel.value = nombreServicio;
+      }
+      const msg = document.getElementById("msg-agenda");
+      if (msg) { msg.className = "msg"; msg.textContent = ""; }
       abrir("agenda");
     }
 
-    function esReductores(obj) {
-      return obj === "Masajes reductores" || obj === "Moldear cuerpo";
-    }
+    function esReductores(obj) { return obj === "Masajes reductores" || obj === "Moldear cuerpo"; }
 
     function validarPaso1() {
       const edad = Number(document.getElementById("edad")?.value);
@@ -759,7 +746,6 @@
         const area = (document.getElementById("red-area")?.value || "").trim();
         const enf = document.getElementById("red-enfermedad")?.value || "";
         const detSalud = (document.getElementById("red-detalle-salud")?.value || "").trim();
-
         if (!(peso >= 35 && peso <= 250) || !area || !enf) {
           if (msg) msg.textContent = "Completa peso (kg), área a moldear y condición de salud.";
           return false;
@@ -774,7 +760,6 @@
       const tipoPiel = document.getElementById("tipo-piel")?.value || "";
       const condPiel = document.getElementById("condicion-piel")?.value || "Ninguna";
       const detCond = (document.getElementById("detalle-condicion")?.value || "").trim();
-
       if (!tipoPiel) {
         if (msg) msg.textContent = "Selecciona cómo sientes tu piel habitualmente.";
         return false;
@@ -792,21 +777,13 @@
       if (diag) diag.style.display = "none";
       validarPaso1();
       if (!obj) return;
-
       const reductores = esReductores(obj);
-      const pf = document.getElementById("campos-perfil-facial");
-      const ff = document.getElementById("ficha-facial");
-      const fr = document.getElementById("ficha-reductores");
-      if (pf) pf.style.display = reductores ? "none" : "block";
-      if (ff) ff.style.display = reductores ? "none" : "block";
-      if (fr) fr.style.display = reductores ? "block" : "none";
-
-      const lblFoto = document.getElementById("lbl-foto");
-      if (lblFoto) {
-        lblFoto.textContent = reductores
-          ? "Valoración visual · Foto del área que deseas mejorar"
-          : "Valoración visual · Foto de la zona";
-      }
+      document.getElementById("campos-perfil-facial").style.display = reductores ? "none" : "block";
+      document.getElementById("ficha-facial").style.display = reductores ? "none" : "block";
+      document.getElementById("ficha-reductores").style.display = reductores ? "block" : "none";
+      document.getElementById("lbl-foto").textContent = reductores
+        ? "Valoración visual · Foto del área que deseas mejorar"
+        : "Valoración visual · Foto de la zona";
     }
 
     function irPaso(n) {
@@ -815,20 +792,15 @@
         if (msg) msg.textContent = "Ingresa una edad válida (12–100) y selecciona tu objetivo.";
         return;
       }
-      [1, 2].forEach(i => {
-        const st = document.getElementById("step-" + i);
-        if (st) st.classList.toggle("active", i === n);
-      });
+      [1, 2].forEach(i => document.getElementById("step-" + i)?.classList.toggle("active", i === n));
       const titulos = { 1: "Inicio", 2: "Antecedentes, ficha y foto" };
-      const label = document.getElementById("step-label");
-      const pct = document.getElementById("step-pct");
-      const fill = document.getElementById("progress-fill");
-      if (label) label.textContent = `Paso ${n} de 2 · ${titulos[n]}`;
-      if (pct) pct.textContent = `${n * 50}%`;
-      if (fill) fill.style.width = `${n * 50}%`;
+      document.getElementById("step-label").textContent = `Paso ${n} de 2 · ${titulos[n]}`;
+      document.getElementById("step-pct").textContent = `${n * 50}%`;
+      document.getElementById("progress-fill").style.width = `${n * 50}%`;
     }
 
     function renderInfoAgenda() {
+      if (!sel) sel = document.getElementById("servicio-agenda");
       const s = SERVICIOS.find(x => x.nombre === sel?.value) || SERVICIOS[0];
       const info = document.getElementById("info-agenda");
       const esDom = modalidadAtencion === "domicilio";
@@ -838,22 +810,15 @@
         : enBquilla
           ? `A domicilio en Barranquilla (${formatoCOP(RECARGO_DOMICILIO)})`
           : "A domicilio (sujeto a dirección)";
-
-      const precioBase = Number(s.precio || 0);
-      const recargo = enBquilla ? RECARGO_DOMICILIO : 0;
-      const totalEstimado = precioBase + recargo;
-      const anticipo30 = Math.round(precioBase * ANTICIPO_PCT);
-
-      const lineaValores = precioBase > 0
-        ? `<div style="margin-top:6px"><strong>Valor sesión:</strong> ${formatoCOP(precioBase)} · <strong>Anticipo 30%:</strong> ${formatoCOP(anticipo30)} · <strong>Total estimado:</strong> ${formatoCOP(totalEstimado)}</div>`
+      const tagSugerido = (ultimaFicha && ultimaFicha.servicio === s.nombre)
+        ? `<div style="margin-bottom:6px;color:var(--forest);font-weight:600">Servicio sugerido en tu encuesta</div>`
         : "";
-
       if (info) {
         info.innerHTML = `
+          ${tagSugerido}
           <strong>Atención:</strong> ${lugarTxt}<br>
-          <strong>Plan orientativo:</strong> ${s.sesiones} · <strong>Frecuencia:</strong> ${s.frecuencia}<br>
+          <strong>Duración:</strong> ${s.min} min · <strong>Plan orientativo:</strong> ${s.sesiones} · <strong>Frecuencia:</strong> ${s.frecuencia}<br>
           <span style="color:var(--muted)">${s.beneficios}</span>
-          ${lineaValores}
           <div class="alerta" style="margin-top:8px">
             <strong>Política de reserva:</strong>
             <ul id="politica-reserva-lista" class="politica-lista"></ul>
@@ -864,31 +829,246 @@
       renderHorarios();
     }
 
+    function analizarImagenPiel(imgEl) {
+      try {
+        const canvas = document.createElement("canvas");
+        const size = 96;
+        canvas.width = size; canvas.height = size;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return null;
+        ctx.drawImage(imgEl, 0, 0, size, size);
+        const data = ctx.getImageData(0, 0, size, size).data;
+        let sumLum = 0, sumRojez = 0, sumBrillo = 0;
+        const lumGrid = new Float32Array(size * size);
+        const n = size * size;
+        for (let i = 0, p = 0; i < data.length; i += 4, p++) {
+          const r = data[i], g = data[i + 1], b = data[i + 2];
+          const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+          lumGrid[p] = lum; sumLum += lum;
+          if (r > g + 16 && r > b + 20) sumRojez += (r - g) / 255;
+          if (lum > 215) sumBrillo += 1;
+        }
+        const lumAvg = sumLum / n;
+        let diffSum = 0;
+        for (let p = 0; p < n; p++) diffSum += Math.abs(lumGrid[p] - lumAvg);
+        const texturaIdx = diffSum / n;
+        const rojezPct = (sumRojez / n) * 100;
+        const brilloPct = (sumBrillo / n) * 100;
+        const hallazgos = [], necesidades = [];
+        if (lumAvg < 75) { hallazgos.push("Iluminación baja"); necesidades.push("Repetir foto con luz natural frontal."); }
+        else if (brilloPct > 16) { hallazgos.push("Brillo marcado"); necesidades.push("Control de sebo y equilibrio de barrera."); }
+        else hallazgos.push("Luminosidad equilibrada");
+        if (rojezPct > 10) { hallazgos.push("Tendencia a rojez"); necesidades.push("Calmar barrera y evitar ácidos agresivos al inicio."); }
+        else hallazgos.push("Sin rojez dominante");
+        if (texturaIdx > 32) { hallazgos.push("Relieve/textura marcada"); necesidades.push("Renovación controlada o estímulo de colágeno."); }
+        else { hallazgos.push("Textura uniforme"); necesidades.push("Hidratación y mantenimiento."); }
+        return { luminancia: Math.round(lumAvg), rojezPct: Number(rojezPct.toFixed(1)), brilloPct: Number(brilloPct.toFixed(1)), texturaIdx: Number(texturaIdx.toFixed(1)), hallazgos, necesidades };
+      } catch (_) { return null; }
+    }
+
+    function comprimirFotoParaIA(imgEl, nombreArchivo) {
+      const maxDim = 768;
+      let w = imgEl.naturalWidth || 768;
+      let h = imgEl.naturalHeight || 768;
+      if (w > h && w > maxDim) { h = Math.round((h * maxDim) / w); w = maxDim; }
+      else if (h >= w && h > maxDim) { w = Math.round((w * maxDim) / h); h = maxDim; }
+      const canvas = document.createElement("canvas");
+      canvas.width = w; canvas.height = h;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return null;
+      ctx.drawImage(imgEl, 0, 0, w, h);
+      const dataUrl = canvas.toDataURL("image/jpeg", 0.78);
+      return { dataUrl, base64: dataUrl.split(",")[1] || "", mime: "image/jpeg", nombre: nombreArchivo };
+    }
+
     function verFoto(input) {
       const file = input.files?.[0];
       const img = document.getElementById("preview");
       const label = document.getElementById("nombre-foto");
       if (!file) return;
       fotoActual = file;
-      if (label) label.textContent = `Foto seleccionada: ${file.name}`;
+      fotoComprimida = null;
+      analisisFotoActual = null;
+      if (label) label.textContent = `Foto seleccionada: ${file.name} (preparando...)`;
       if (img) {
-        img.src = URL.createObjectURL(file);
+        const url = URL.createObjectURL(file);
+        img.onload = function () {
+          analisisFotoActual = analizarImagenPiel(img);
+          fotoComprimida = comprimirFotoParaIA(img, file.name);
+          if (label) {
+            label.textContent = analisisFotoActual
+              ? `Foto lista para IA: ${file.name} · ${analisisFotoActual.hallazgos[0]}`
+              : `Foto lista: ${file.name}`;
+          }
+        };
+        img.src = url;
         img.style.display = "block";
       }
     }
 
-    function analizarEncuesta(e) {
+    function construirFichaActual() {
+      const edad = document.getElementById("edad")?.value || "";
+      const obj = document.getElementById("objetivo")?.value || "";
+      const tieneFoto = Boolean(fotoActual);
+
+      if (esReductores(obj)) {
+        return {
+          tipo: "reductores",
+          objetivo: obj,
+          edad,
+          peso: document.getElementById("red-peso")?.value || "",
+          medidas: {
+            cintura: document.getElementById("red-cintura")?.value || "",
+            abdomen_alto: document.getElementById("red-abdomen-alto")?.value || "",
+            abdomen_bajo: document.getElementById("red-abdomen-bajo")?.value || "",
+            cadera: document.getElementById("red-cadera")?.value || "",
+            muslo_der: document.getElementById("red-muslo-der")?.value || "",
+            muslo_izq: document.getElementById("red-muslo-izq")?.value || "",
+            otras: (document.getElementById("red-otras-medidas")?.value || "").trim()
+          },
+          area: (document.getElementById("red-area")?.value || "").trim(),
+          enfermedad: document.getElementById("red-enfermedad")?.value || "",
+          detalleSalud: (document.getElementById("red-detalle-salud")?.value || "").trim(),
+          sens: document.getElementById("red-sensibilidad")?.value || "Baja",
+          tieneFoto,
+          fotoNombre: fotoActual?.name || "",
+          fotoDataUrl: fotoComprimida?.dataUrl || "",
+          analisisFoto: analisisFotoActual
+        };
+      }
+
+      return {
+        tipo: "facial",
+        objetivo: obj,
+        edad,
+        tipoPiel: document.getElementById("tipo-piel")?.value || "",
+        sens: document.getElementById("sensibilidad")?.value || "Baja",
+        previos: document.getElementById("tratamientos-previos")?.value || "",
+        detallePrevios: (document.getElementById("detalle-previos")?.value || "").trim(),
+        reciente: document.getElementById("reciente")?.value || "No",
+        condPiel: document.getElementById("condicion-piel")?.value || "Ninguna",
+        detalleCond: (document.getElementById("detalle-condicion")?.value || "").trim(),
+        dermatologo: document.getElementById("dermatologo")?.value || "No",
+        sol: document.getElementById("sol")?.value || "",
+        tieneFoto,
+        fotoNombre: fotoActual?.name || "",
+        fotoDataUrl: fotoComprimida?.dataUrl || "",
+        analisisFoto: analisisFotoActual
+      };
+    }
+
+    function calcularSugerenciaLocal(ficha) {
+      if (ficha.tipo === "reductores") {
+        return {
+          servicio_sugerido: "Masajes reductores",
+          motivo: `Sugerido para moldeamiento corporal localizado en ${ficha.area || "la zona indicada"}.`,
+          que_necesita_piel: ficha.analisisFoto?.necesidades || ["Activación circulatoria y drenaje progresivo."],
+          precauciones: ficha.enfermedad !== "Ninguna" ? [`Condición registrada: ${ficha.enfermedad}. Requiere validación previa.`] : [],
+          fuente_ia: false
+        };
+      }
+      const obj = ficha.objetivo;
+      let recomendacion = "Facial básica";
+      let motivo = "Ideal para limpieza suave, hidratación superficial y cuidado inicial.";
+      if (obj === "Poros tapados / puntos negros") { recomendacion = "Higiene facial profunda"; motivo = "Extracción controlada y desobstrucción de poros."; }
+      else if (obj === "Manchas / renovación") { recomendacion = "Peeling químico"; motivo = "Renovación celular y unificación del tono."; }
+      else if (obj === "Brillo para evento") { recomendacion = "Porcelanización facial"; motivo = "Luminosidad inmediata y textura uniforme."; }
+      else if (obj === "Textura / cicatrices leves") { recomendacion = "Micropunción con Dermapen"; motivo = "Estímulo de colágeno y mejora de textura."; }
+      else if (obj === "Hidratación profunda" || obj === "manchas_deshidratacion") { recomendacion = "Mesoterapia facial"; motivo = "Hidratación profunda y soporte de barrera."; }
+      else if (obj === "Rugosidad localizada") { recomendacion = "Pasta ácida"; motivo = "Renovación controlada en rugosidad puntual."; }
+
+      const rojezAlta = ficha.analisisFoto && ficha.analisisFoto.rojezPct > 12;
+      if ((ficha.sens === "Alta (se irrita fácil)" || rojezAlta) && (recomendacion === "Peeling químico" || recomendacion === "Pasta ácida")) {
+        recomendacion = "Facial básica";
+        motivo = "Por sensibilidad o rojez detectada, conviene iniciar con limpieza suave y calmante.";
+      }
+      const precauciones = [];
+      if (ficha.condPiel !== "Ninguna" || ficha.reciente === "Sí") {
+        precauciones.push(`Revisar antecedentes (${ficha.condPiel}${ficha.detalleCond ? `: ${ficha.detalleCond}` : ""}; reciente: ${ficha.reciente}).`);
+      }
+      return {
+        servicio_sugerido: recomendacion,
+        motivo,
+        que_necesita_piel: ficha.analisisFoto?.necesidades || ["Valoración presencial para definir activos."],
+        precauciones,
+        fuente_ia: false
+      };
+    }
+
+    async function analizarEncuesta(e) {
       e.preventDefault();
       if (!validarPaso1()) { irPaso(1); return; }
       if (!validarPaso2()) { irPaso(2); return; }
 
-      const edad = document.getElementById("edad")?.value || "";
-      const obj = document.getElementById("objetivo")?.value || "";
-      const tieneFoto = Boolean(fotoActual);
+      const btn = document.getElementById("btn-analizar-ia");
       const diag = document.getElementById("diag");
       if (!diag) return;
 
-      const avisoReserva = `
+      const ficha = construirFichaActual();
+      let resultado = calcularSugerenciaLocal(ficha);
+
+      if (btn) { btn.disabled = true; btn.textContent = "Analizando con IA..."; }
+      try {
+        if (CALENDAR_WEBHOOK) {
+          const resp = await fetch(CALENDAR_WEBHOOK, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({
+              action: "asesoria_ia",
+              ficha: { ...ficha, fotoDataUrl: undefined },
+              foto_base64: fotoComprimida?.base64 || "",
+              foto_mime: fotoComprimida?.mime || "",
+              catalogo: SERVICIOS
+            })
+          });
+          const data = await resp.json().catch(() => null);
+          const rec = data?.recomendacion;
+          if (data?.ok && rec?.servicio_sugerido) {
+            const existe = SERVICIOS.some(s => s.nombre === rec.servicio_sugerido);
+            resultado = {
+              servicio_sugerido: existe ? rec.servicio_sugerido : resultado.servicio_sugerido,
+              motivo: rec.motivo || resultado.motivo,
+              que_necesita_piel: Array.isArray(rec.que_necesita_piel) ? rec.que_necesita_piel : [rec.que_necesita_piel].filter(Boolean),
+              precauciones: Array.isArray(rec.precauciones) ? rec.precauciones : [rec.precauciones].filter(Boolean),
+              fuente_ia: true
+            };
+          }
+        }
+      } catch (_) {
+        // Mantiene análisis local si no hay respuesta de IA
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = "Analizar con IA y generar ficha"; }
+      }
+
+      const srv = SERVICIOS.find(x => x.nombre === resultado.servicio_sugerido) || SERVICIOS[0];
+      ultimaFicha = { ...ficha, servicio: srv.nombre, motivo: resultado.motivo, ia: resultado };
+
+      const alerta = resultado.precauciones.length
+        ? `<div class="alerta"><strong>Atención:</strong> ${resultado.precauciones.join(" ")}</div>`
+        : "";
+
+      const fotoHtml = ficha.fotoDataUrl
+        ? `<div class="protocolo-box">
+             <strong>Foto enviada (${ficha.fotoNombre}):</strong>
+             <img src="${ficha.fotoDataUrl}" class="encuesta-foto" alt="Foto valorada" />
+           </div>`
+        : "";
+
+      diag.innerHTML = `
+        <div style="font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted)">
+          ${resultado.fuente_ia ? "Sugerencia IA · Identiva" : "Sugerencia orientativa · Identiva"}
+        </div>
+        <div class="diag-hero">${srv.nombre} (${srv.min} min)</div>
+        <div style="color:var(--muted);margin-top:4px">${resultado.motivo}</div>
+        <div class="protocolo-box">
+          <div><strong>Qué necesita tu piel / zona:</strong></div>
+          <ul class="politica-lista">
+            ${resultado.que_necesita_piel.map(x => `<li>${x}</li>`).join("")}
+          </ul>
+          <div style="margin-top:8px"><strong>Plan orientativo:</strong> ${srv.sesiones} · <strong>Frecuencia:</strong> ${srv.frecuencia}</div>
+        </div>
+        ${fotoHtml}
+        ${alerta}
         <div class="alerta">
           <strong>Al agendar:</strong>
           <ul class="politica-lista">
@@ -897,77 +1077,7 @@
             <li>Una vez registrada tu solicitud, te llegará un mensaje a WhatsApp con la confirmación de tu cita y los medios de pago; por ese mismo canal podrás resolver cualquier duda o consulta que tengas.</li>
           </ul>
         </div>
-      `;
-
-      if (esReductores(obj)) {
-        const peso = document.getElementById("red-peso")?.value || "";
-        const area = (document.getElementById("red-area")?.value || "").trim();
-        const enfermedad = document.getElementById("red-enfermedad")?.value || "";
-        const detalleSalud = (document.getElementById("red-detalle-salud")?.value || "").trim();
-        const sens = document.getElementById("red-sensibilidad")?.value || "Baja";
-
-        ultimaFicha = {
-          tipo: "reductores", servicio: "Masajes reductores",
-          edad, peso, area, enfermedad, detalleSalud, sens, tieneFoto
-        };
-
-        const alerta = enfermedad !== "Ninguna"
-          ? `<div class="alerta"><strong>Atención:</strong> Se registró condición (${enfermedad}). Requiere validación previa antes de iniciar sesiones.</div>`
-          : "";
-
-        diag.innerHTML = `
-          <strong>Ficha generada · Masajes reductores</strong>
-          <div class="protocolo-box">
-            <div><strong>Área:</strong> ${area}</div>
-            <div><strong>Peso:</strong> ${peso} kg · <strong>Sensibilidad:</strong> ${sens}</div>
-            <div><strong>Condición:</strong> ${enfermedad}${detalleSalud ? ` — ${detalleSalud}` : ""}</div>
-            <div><strong>Foto adjunta:</strong> ${tieneFoto ? fotoActual.name : "No"}</div>
-          </div>
-          ${alerta}
-          ${avisoReserva}
-          <button type="button" class="primary" style="width:100%;margin-top:12px" onclick="irDirecto('Masajes reductores')">Ir a agendar Masajes reductores</button>
-        `;
-        diag.style.display = "block";
-        return;
-      }
-
-      const tipoPiel = document.getElementById("tipo-piel")?.value || "";
-      const sens = document.getElementById("sensibilidad")?.value || "Baja";
-      const previos = document.getElementById("tratamientos-previos")?.value || "";
-      const detallePrevios = (document.getElementById("detalle-previos")?.value || "").trim();
-      const reciente = document.getElementById("reciente")?.value || "No";
-      const condPiel = document.getElementById("condicion-piel")?.value || "Ninguna";
-      const detalleCond = (document.getElementById("detalle-condicion")?.value || "").trim();
-
-      let recomendacion = "Facial básica";
-      if (obj === "Poros tapados / puntos negros") recomendacion = "Higiene facial profunda";
-      else if (obj === "Manchas / renovación") recomendacion = "Peeling químico";
-      else if (obj === "Brillo para evento") recomendacion = "Porcelanización facial";
-      else if (obj === "Textura / cicatrices leves") recomendacion = "Micropunción con Dermapen";
-      else if (obj === "Hidratación profunda") recomendacion = "Mesoterapia facial";
-      else if (obj === "Rugosidad localizada") recomendacion = "Pasta ácida";
-      else if (obj === "manchas_deshidratacion") recomendacion = "Mesoterapia facial";
-
-      ultimaFicha = {
-        tipo: "facial", servicio: recomendacion,
-        edad, tipoPiel, sens, previos, detallePrevios, reciente, condPiel, detalleCond, tieneFoto
-      };
-
-      const alerta = (condPiel !== "Ninguna" || reciente === "Sí")
-        ? `<div class="alerta"><strong>Atención:</strong> Revisa antecedentes (${condPiel}${detalleCond ? `: ${detalleCond}` : ""}; reciente: ${reciente}).</div>`
-        : "";
-
-      diag.innerHTML = `
-        <strong>Sugerencia orientativa · ${recomendacion}</strong>
-        <div class="protocolo-box">
-          <div><strong>Perfil:</strong> ${tipoPiel} · Sensibilidad ${sens}</div>
-          <div><strong>Antecedentes:</strong> ${previos}${detallePrevios ? ` (${detallePrevios})` : ""}</div>
-          <div><strong>Condición:</strong> ${condPiel}${detalleCond ? ` — ${detalleCond}` : ""}</div>
-          <div><strong>Foto adjunta:</strong> ${tieneFoto ? fotoActual.name : "No"}</div>
-        </div>
-        ${alerta}
-        ${avisoReserva}
-        <button type="button" class="primary" style="width:100%;margin-top:12px" onclick="irDirecto('${recomendacion.replace(/'/g, "\\'")}')">Ir a agendar ${recomendacion}</button>
+        <button type="button" class="primary" style="width:100%;margin-top:12px" onclick="irDirecto('${srv.nombre.replace(/'/g, "\\'")}')">Agendar ${srv.nombre}</button>
       `;
       diag.style.display = "block";
     }
@@ -981,7 +1091,6 @@
       const reservas = obtenerReservas().filter(r => r.dia === dia && r.hora);
       const candStart = parseMinutos(horaCandidata);
       const candEnd = candStart + durMin;
-
       return reservas.some(r => {
         const evStart = parseMinutos(normHora(r.hora));
         const evEnd = evStart + Number(r.duracion || 60);
@@ -994,21 +1103,14 @@
       const cont = document.getElementById("sub-horarios");
       const lbl = document.getElementById("sub-horarios-label");
       if (!wrap || !cont) return;
-
       const hh = horaBase.slice(0, 2);
       const escalas = [`${hh}:00`, `${hh}:15`, `${hh}:30`, `${hh}:45`].filter(h => parseMinutos(h) <= 20 * 60);
-
       const disponibles = escalas.filter(h => {
         const okBackend = slotsDisponiblesBackend.size === 0 ? true : slotsDisponiblesBackend.has(h);
         return okBackend && !esHoraPasada(dia, h) && !tieneCruceLocalConBuffer(dia, h, durMin);
       });
-
       cont.replaceChildren();
-      if (!disponibles.length) {
-        wrap.style.display = "none";
-        return;
-      }
-
+      if (!disponibles.length) { wrap.style.display = "none"; return; }
       if (lbl) lbl.textContent = `Horas disponibles (${horaBase}):`;
       const frag = document.createDocumentFragment();
       disponibles.forEach(h => {
@@ -1034,44 +1136,25 @@
       const msgAgenda = document.getElementById("msg-agenda");
       const dia = document.getElementById("dia")?.value || "";
       const s = SERVICIOS.find(x => x.nombre === sel?.value) || SERVICIOS[0];
-
-      horaElegida = "";
-      horaBaseElegida = "";
-      slotsDisponiblesBackend = new Set();
+      horaElegida = ""; horaBaseElegida = ""; slotsDisponiblesBackend = new Set();
       if (subWrap) subWrap.style.display = "none";
       if (!cont) return;
-
       cont.replaceChildren();
       if (!dia || esFechaPasada(dia)) {
-        if (dia && msgAgenda) {
-          msgAgenda.className = "msg error";
-          msgAgenda.textContent = "No puedes agendar en fechas pasadas.";
-        }
+        if (dia && msgAgenda) { msgAgenda.className = "msg error"; msgAgenda.textContent = "No puedes agendar en fechas pasadas."; }
         return;
       }
-      if (msgAgenda && msgAgenda.classList.contains("error")) {
-        msgAgenda.textContent = "";
-      }
-
+      if (msgAgenda && msgAgenda.classList.contains("error")) msgAgenda.textContent = "";
       if (CALENDAR_WEBHOOK) {
         try {
-          const r = await fetch(
-            `${CALENDAR_WEBHOOK}?action=availability&date=${encodeURIComponent(dia)}&duration=${s.min}`,
-            { cache: "no-store" }
-          );
+          const r = await fetch(`${CALENDAR_WEBHOOK}?action=availability&date=${encodeURIComponent(dia)}&duration=${s.min}`, { cache: "no-store" });
           const d = await r.json();
           if (seq !== renderSeq) return;
-          if (d && Array.isArray(d.slots)) {
-            slotsDisponiblesBackend = new Set(d.slots.map(normHora).filter(Boolean));
-          }
-        } catch (_) {
-          if (seq !== renderSeq) return;
-        }
+          if (d && Array.isArray(d.slots)) slotsDisponiblesBackend = new Set(d.slots.map(normHora).filter(Boolean));
+        } catch (_) { if (seq !== renderSeq) return; }
       }
-
       const horasBase = ["08:00", "09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00", "20:00"];
       const frag = document.createDocumentFragment();
-
       horasBase.forEach(hb => {
         const hh = hb.slice(0, 2);
         const escalas = [`${hh}:00`, `${hh}:15`, `${hh}:30`, `${hh}:45`].filter(h => parseMinutos(h) <= 20 * 60);
@@ -1079,21 +1162,18 @@
           const okBackend = slotsDisponiblesBackend.size === 0 ? true : slotsDisponiblesBackend.has(h);
           return okBackend && !esHoraPasada(dia, h) && !tieneCruceLocalConBuffer(dia, h, s.min);
         });
-
         const btn = document.createElement("button");
         btn.type = "button";
         btn.textContent = hayAlguna ? hb : `${hb} (Ocupado)`;
         btn.disabled = !hayAlguna;
         btn.onclick = () => {
-          horaBaseElegida = hb;
-          horaElegida = "";
+          horaBaseElegida = hb; horaElegida = "";
           cont.querySelectorAll("button").forEach(b => b.classList.remove("active"));
           btn.classList.add("active");
           pintarSubEscalas(hb, dia, s.min);
         };
         frag.appendChild(btn);
       });
-
       cont.replaceChildren(frag);
     }
 
@@ -1128,27 +1208,16 @@
       const precioBase = Number(s.precio || 0);
       const recargoDom = enBquilla ? RECARGO_DOMICILIO : 0;
       const anticipo30 = Math.round(precioBase * ANTICIPO_PCT);
-      const estadoAnticipo = "Pendiente de pago";
-      const observacionPago =
-        "Pendiente de pago del anticipo del 30% (no reembolsable); confirmar medios de pago por WhatsApp. Solo administración puede marcarlo como Pagado.";
 
       const payload = {
-        servicio,
-        duracion: s.min,
-        precio_sesion: precioBase,
-        anticipo_30: anticipo30,
-        anticipo_no_reembolsable: true,
-        estado_anticipo: estadoAnticipo,
-        observacion_pago: observacionPago,
-        modalidad,
-        ciudad_domicilio: esDom ? ciudadDom : "Barranquilla",
-        recargo_domicilio: recargoDom,
-        recargo_sujeto_a_direccion: esDom && !enBquilla,
+        servicio, duracion: s.min, precio_sesion: precioBase, anticipo_30: anticipo30,
+        anticipo_no_reembolsable: true, estado_anticipo: "Pendiente de pago",
+        observacion_pago: "Pendiente de pago del anticipo del 30% (no reembolsable); confirmar medios de pago por WhatsApp. Solo administración puede marcarlo como Pagado.",
+        modalidad, ciudad_domicilio: esDom ? ciudadDom : "Barranquilla",
+        recargo_domicilio: recargoDom, recargo_sujeto_a_direccion: esDom && !enBquilla,
         direccion: esDom ? direccion : "Cabina · Caribe Verde, Conjunto Bonavento",
-        dia,
-        hora: horaElegida,
-        nombre,
-        telefono: celular,
+        dia, hora: horaElegida, nombre, telefono: celular,
+        hizo_encuesta: Boolean(ultimaFicha),
         ficha: ultimaFicha,
         politica_reserva: obtenerTextoPoliticaReserva(),
         creado: new Date().toISOString()
@@ -1159,7 +1228,7 @@
           const r = await fetch(CALENDAR_WEBHOOK, {
             method: "POST",
             headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify(payload)
+            body: JSON.stringify({ ...payload, ficha: ultimaFicha ? { ...ultimaFicha, fotoDataUrl: undefined } : null })
           });
           const d = await r.json().catch(() => ({ ok: true }));
           if (d && d.ok === false) {
@@ -1167,17 +1236,16 @@
             return;
           }
         }
-
         const lista = obtenerReservas();
         lista.unshift(payload);
-        localStorage.setItem("identiva_reservas", JSON.stringify(lista));
-
+        try { localStorage.setItem("identiva_reservas", JSON.stringify(lista)); }
+        catch (_) {
+          const sinFoto = lista.map(x => ({ ...x, ficha: x.ficha ? { ...x.ficha, fotoDataUrl: "" } : null }));
+          localStorage.setItem("identiva_reservas", JSON.stringify(sinFoto));
+        }
         if (msg) {
           msg.className = "msg";
-          msg.textContent =
-            `Reserva confirmada para ${nombre} (${dia} · ${horaElegida}). ` +
-            (anticipo30 > 0 ? `Abono 30% no reembolsable: ${formatoCOP(anticipo30)}. ` : "") +
-            `Lugar: ${payload.direccion}. Te llegará un mensaje a WhatsApp con la confirmación y los medios de pago; por ese mismo medio puedes consultar tus dudas.`;
+          msg.textContent = `Reserva confirmada para ${nombre} · ${servicio} (${dia} · ${horaElegida}). Lugar: ${payload.direccion}. Te llegará un mensaje a WhatsApp con la confirmación y los medios de pago; por ese mismo medio puedes consultar tus dudas.`;
         }
         renderHorarios();
       } catch (_) {
@@ -1199,6 +1267,43 @@
       renderReservas();
     }
 
+    function toggleDetalleReserva(idx) {
+      reservaAbiertaIdx = reservaAbiertaIdx === idx ? null : idx;
+      renderReservas();
+    }
+
+    function renderDetalleEncuesta(f) {
+      if (!f) {
+        return `<div class="encuesta-detalle" style="color:var(--muted)">Esta reserva se agendó de forma directa (sin encuesta previa).</div>`;
+      }
+      const fotoHtml = f.fotoDataUrl
+        ? `<div style="margin-top:6px"><strong>Foto (${f.fotoNombre || "adjunta"}):</strong><br><img src="${f.fotoDataUrl}" class="encuesta-foto" alt="Foto de encuesta" /></div>`
+        : `<div><strong>Foto:</strong> ${f.tieneFoto ? (f.fotoNombre || "Adjunta") : "No"}</div>`;
+
+      if (f.tipo === "reductores") {
+        return `
+          <div class="encuesta-detalle">
+            <strong>Encuesta registrada (Reductores):</strong><br>
+            Edad: ${f.edad || "—"} · Peso: ${f.peso || "—"} kg · Sensibilidad: ${f.sens || "—"}<br>
+            Área: ${f.area || "—"}<br>
+            Condición: ${f.enfermedad || "—"}${f.detalleSalud ? ` (${f.detalleSalud})` : ""}<br>
+            Sugerencia: <strong>${f.servicio || "—"}</strong>
+            ${fotoHtml}
+          </div>
+        `;
+      }
+      return `
+        <div class="encuesta-detalle">
+          <strong>Encuesta registrada (Facial):</strong><br>
+          Edad: ${f.edad || "—"} · Tipo de piel: ${f.tipoPiel || "—"} · Sensibilidad: ${f.sens || "—"}<br>
+          Objetivo: ${f.objetivo || "—"} · Sugerencia: <strong>${f.servicio || "—"}</strong><br>
+          Antecedentes: ${f.previos || "—"}${f.detallePrevios ? ` (${f.detallePrevios})` : ""} · Reciente: ${f.reciente || "No"}<br>
+          Condición: ${f.condPiel || "—"}${f.detalleCond ? ` (${f.detalleCond})` : ""}
+          ${fotoHtml}
+        </div>
+      `;
+    }
+
     function renderReservas() {
       const cont = document.getElementById("lista-reservas");
       if (!cont) return;
@@ -1209,22 +1314,25 @@
       }
       cont.innerHTML = lista.map((r, idx) => {
         const esDom = r.modalidad === "domicilio";
-        const modTxt = !esDom
-          ? "Cabina · Bonavento"
-          : r.recargo_sujeto_a_direccion
-            ? "Domicilio (sujeto a dirección)"
-            : `Domicilio Barranquilla (+${formatoCOP(r.recargo_domicilio || RECARGO_DOMICILIO)})`;
+        const modTxt = !esDom ? "Cabina · Bonavento" : r.recargo_sujeto_a_direccion ? "Domicilio (sujeto a dirección)" : `Domicilio Barranquilla (+${formatoCOP(r.recargo_domicilio || RECARGO_DOMICILIO)})`;
         const esPagado = r.estado_anticipo === "Pagado";
+        const hizoEncuesta = Boolean(r.ficha);
+        const abierta = reservaAbiertaIdx === idx;
         return `
-          <div class="cita-card">
-            <strong>${r.servicio}</strong> · ${r.dia} (${r.hora})<br>
-            Modalidad: ${modTxt}<br>
+          <div class="cita-card clickable" onclick="toggleDetalleReserva(${idx})">
+            <div class="srv-top">
+              <strong>${r.servicio}</strong> · ${r.dia} (${r.hora})
+              <span class="srv-badge ${hizoEncuesta ? "" : "directa"}">${hizoEncuesta ? "Con encuesta" : "Sin encuesta"}</span>
+            </div>
+            <div style="margin-top:4px">Modalidad: ${modTxt}</div>
             ${r.direccion ? `Lugar: ${r.direccion}<br>` : ""}
             Observación pago: <strong>${r.estado_anticipo || "Pendiente de pago"}</strong> — ${r.observacion_pago || "Anticipo del 30% no reembolsable."}<br>
             Cliente: ${r.nombre} · Celular: ${r.telefono || "—"}<br>
-            <button type="button" class="mini ghost" style="margin-top:8px" onclick="alternarPagoReserva(${idx})">
-              Marcar como ${esPagado ? "Pendiente de pago" : "Pagado"}
-            </button>
+            <div class="srv-footer" onclick="event.stopPropagation()">
+              <button type="button" class="mini ghost" onclick="toggleDetalleReserva(${idx})">${abierta ? "Ocultar encuesta" : "Ver encuesta"}</button>
+              <button type="button" class="mini ghost" onclick="alternarPagoReserva(${idx})">Marcar como ${esPagado ? "Pendiente de pago" : "Pagado"}</button>
+            </div>
+            ${abierta ? renderDetalleEncuesta(r.ficha) : ""}
           </div>
         `;
       }).join("");
@@ -1240,6 +1348,7 @@
     function borrarReservas() {
       if (!confirm("¿Borrar el historial local de reservas?")) return;
       localStorage.removeItem("identiva_reservas");
+      reservaAbiertaIdx = null;
       renderReservas();
       const pre = document.getElementById("json-out");
       if (pre) pre.style.display = "none";
