@@ -493,7 +493,33 @@
           sel.appendChild(opt);
         });
       }
+      const diaInput = document.getElementById("dia");
+      if (diaInput) diaInput.min = hoyISO();
     });
+
+    function hoyISO() {
+      const partes = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "America/Bogota",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit"
+      }).formatToParts(new Date());
+      const y = partes.find(p => p.type === "year")?.value || "";
+      const m = partes.find(p => p.type === "month")?.value || "";
+      const d = partes.find(p => p.type === "day")?.value || "";
+      return `${y}-${m}-${d}`;
+    }
+
+    function esFechaPasada(isoDate) {
+      if (!isoDate) return false;
+      return isoDate < hoyISO();
+    }
+
+    function normHora(h) {
+      const m = String(h || "").trim().match(/^(\d{1,2}):(\d{2})/);
+      if (!m) return "";
+      return `${m[1].padStart(2, "0")}:${m[2]}`;
+    }
 
     function horaAMinutos(hhmm) {
       const [h, m] = hhmm.split(":").map(Number);
@@ -566,7 +592,16 @@
         if (btn) btn.classList.toggle("active", p === panel);
       });
       if (panel === "servicios") filtrarServicios(filtroActual);
-      if (panel === "agenda") { renderInfoAgenda(); renderHorarios(); }
+      if (panel === "agenda") {
+        const diaInput = document.getElementById("dia");
+        const minHoy = hoyISO();
+        if (diaInput) {
+          diaInput.min = minHoy;
+          if (diaInput.value && diaInput.value < minHoy) diaInput.value = "";
+        }
+        renderInfoAgenda();
+        renderHorarios();
+      }
       if (panel === "reservas") renderReservas();
     }
 
@@ -796,6 +831,7 @@
 
     async function renderHorarios() {
       const cont = document.getElementById("horarios");
+      const msgAgenda = document.getElementById("msg-agenda");
       const dia = document.getElementById("dia")?.value || "";
       const s = SERVICIOS.find(x => x.nombre === sel?.value) || SERVICIOS[0];
       horaElegida = "";
@@ -804,14 +840,34 @@
       cont.innerHTML = "";
       if (!dia) return;
 
+      if (esFechaPasada(dia)) {
+        if (msgAgenda) {
+          msgAgenda.className = "msg error";
+          msgAgenda.textContent = "No puedes agendar en fechas pasadas.";
+        }
+        return;
+      }
+      if (msgAgenda && msgAgenda.textContent === "No puedes agendar en fechas pasadas.") {
+        msgAgenda.textContent = "";
+      }
+
       if (CALENDAR_WEBHOOK) {
         try {
           const r = await fetch(`${CALENDAR_WEBHOOK}?action=availability&date=${encodeURIComponent(dia)}&duration=${s.min}`);
           const d = await r.json();
-          if (d && Array.isArray(d.busy)) d.busy.forEach(h => slotsOcupados.add(h));
-          if (d && Array.isArray(d.slots) && d.slots.length > 0) {
-            const setDisp = new Set(d.slots);
-            SLOTS.forEach(h => { if (!setDisp.has(h)) slotsOcupados.add(h); });
+          const tieneBusy = d && Array.isArray(d.busy);
+          const tieneSlots = d && Array.isArray(d.slots) && d.slots.length > 0;
+
+          if (tieneBusy) {
+            d.busy.forEach(h => {
+              const nh = normHora(h);
+              if (nh) slotsOcupados.add(nh);
+            });
+          } else if (tieneSlots) {
+            const setDisp = new Set(d.slots.map(normHora).filter(Boolean));
+            obtenerSlotsValidos().forEach(h => {
+              if (!setDisp.has(h)) slotsOcupados.add(h);
+            });
           }
         } catch (_) {}
       }
@@ -846,6 +902,7 @@
 
       if (msg) msg.className = "msg error";
       if (!dia) { if (msg) msg.textContent = "Selecciona un día."; return; }
+      if (esFechaPasada(dia)) { if (msg) msg.textContent = "No puedes agendar en fechas pasadas."; return; }
       if (!horaElegida) { if (msg) msg.textContent = "Selecciona una hora disponible."; return; }
       if (!nombre) { if (msg) msg.textContent = "Escribe tu nombre completo."; return; }
       if (celular.length < 7) { if (msg) msg.textContent = "Ingresa un número de celular válido."; return; }
