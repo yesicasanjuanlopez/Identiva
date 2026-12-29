@@ -444,7 +444,7 @@
       }
     });
 
-    const CALENDAR_WEBHOOK = "https://script.google.com/macros/s/AKfycby9ABwqWpfCLuIG7hPlVkI8UQmeUGWUuJEVvb3mkrG-SI4hMDliy7vd9PAaNfVopGeB/exec";
+    const CALENDAR_WEBHOOK = "https://script.google.com/macros/s/AKfycbyGGv77uWeiN61az6R0afY1K-3Kr-AOt7CIvUgY6d4oJhJ3j8C2mdWLLG8fw5H4W0YL/exec";
     const CLAVE_PANEL = "identiva2026";
 
     const SERVICIOS = [
@@ -482,6 +482,7 @@
     let slotsOcupados = new Set();
     let fotoActual = null;
     let sel = null;
+    let renderSeq = 0;
 
     document.addEventListener("DOMContentLoaded", function () {
       sel = document.getElementById("servicio-agenda");
@@ -600,7 +601,6 @@
           if (diaInput.value && diaInput.value < minHoy) diaInput.value = "";
         }
         renderInfoAgenda();
-        renderHorarios();
       }
       if (panel === "reservas") renderReservas();
     }
@@ -830,14 +830,17 @@
     }
 
     async function renderHorarios() {
+      const seq = ++renderSeq;
       const cont = document.getElementById("horarios");
       const msgAgenda = document.getElementById("msg-agenda");
       const dia = document.getElementById("dia")?.value || "";
       const s = SERVICIOS.find(x => x.nombre === sel?.value) || SERVICIOS[0];
+
       horaElegida = "";
       slotsOcupados = new Set();
       if (!cont) return;
-      cont.innerHTML = "";
+
+      cont.replaceChildren();
       if (!dia) return;
 
       if (esFechaPasada(dia)) {
@@ -853,8 +856,13 @@
 
       if (CALENDAR_WEBHOOK) {
         try {
-          const r = await fetch(`${CALENDAR_WEBHOOK}?action=availability&date=${encodeURIComponent(dia)}&duration=${s.min}`);
+          const r = await fetch(
+            `${CALENDAR_WEBHOOK}?action=availability&date=${encodeURIComponent(dia)}&duration=${s.min}`,
+            { cache: "no-store" }
+          );
           const d = await r.json();
+          if (seq !== renderSeq) return;
+
           const tieneBusy = d && Array.isArray(d.busy);
           const tieneSlots = d && Array.isArray(d.slots) && d.slots.length > 0;
 
@@ -869,9 +877,12 @@
               if (!setDisp.has(h)) slotsOcupados.add(h);
             });
           }
-        } catch (_) {}
+        } catch (_) {
+          if (seq !== renderSeq) return;
+        }
       }
 
+      const fragment = document.createDocumentFragment();
       obtenerSlotsValidos().forEach(h => {
         const btn = document.createElement("button");
         btn.type = "button";
@@ -883,8 +894,10 @@
           cont.querySelectorAll("button").forEach(b => b.classList.remove("active"));
           btn.classList.add("active");
         };
-        cont.appendChild(btn);
+        fragment.appendChild(btn);
       });
+
+      cont.replaceChildren(fragment);
     }
 
     function obtenerReservas() {
