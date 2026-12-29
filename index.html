@@ -401,6 +401,22 @@
         <div class="q-card">
           <label class="q-label" for="servicio-agenda">Servicio</label>
           <select id="servicio-agenda" onchange="renderInfoAgenda()"></select>
+
+          <label class="q-label" for="modalidad-agenda" style="margin-top:14px">Modalidad de atención</label>
+          <select id="modalidad-agenda" onchange="cambiarModalidadAgenda()">
+            <option value="sede">Caribe Verde · Conjunto Bonavento (sin costo adicional)</option>
+            <option value="domicilio">A domicilio (+$20.000 COP)</option>
+          </select>
+
+          <div id="wrap-direccion-domicilio" style="display:none;margin-top:12px">
+            <label class="q-label" for="direccion-domicilio">Dirección para domicilio</label>
+            <input
+              id="direccion-domicilio"
+              placeholder="Barrio, conjunto, torre/apto o referencia en Barranquilla"
+              oninput="actualizarPoliticaEnVivo()"
+            />
+          </div>
+
           <div id="info-agenda" class="protocolo-box"></div>
 
           <label class="q-label" for="dia" style="margin-top:14px">Día</label>
@@ -417,6 +433,12 @@
 
           <label class="q-label" for="celular" style="margin-top:14px">Número de celular (WhatsApp)</label>
           <input id="celular" type="tel" placeholder="Ej: 3001234567" />
+
+          <label class="q-label" for="estado-anticipo" style="margin-top:14px">Estado del anticipo (30%)</label>
+          <select id="estado-anticipo">
+            <option value="Pendiente de pago">Pendiente de pago (agendar y confirmar por WhatsApp)</option>
+            <option value="Pagado">Anticipo 30% pagado</option>
+          </select>
 
           <button id="btn-confirmar-reserva" type="button" class="primary" style="width:100%;margin-top:16px" onclick="guardarCita()">Confirmar reserva</button>
           <div id="msg-agenda" class="msg"></div>
@@ -456,6 +478,11 @@
     const CALENDAR_WEBHOOK = "https://script.google.com/macros/s/AKfycbzoQCVVhIoLuaVQrJFJqYfngySUMsu7jMpuWtw1d50unJZ6ekPuB7RPly24_-zfpIYn/exec";
     const CLAVE_PANEL = "identiva2026";
     const BUFFER_MIN = 15;
+    const RECARGO_DOMICILIO = 20000;
+    const ANTICIPO_PCT = 0.30;
+
+    const POLITICA_ANTICIPO_BASE =
+      "Para confirmar tu cita y reservar tu espacio, te solicitamos el abono del 30% del valor de la sesión una vez agendada. Por tratarse de una atención personalizada —en Caribe Verde · Conjunto Bonavento sin recargo adicional o a domicilio con un adicional de $20.000 COP—, este anticipo no es reembolsable, ya que el horario se habilita exclusivamente para ti. Una vez registrada tu solicitud, te llegará un mensaje a WhatsApp con la confirmación de tu cita y los medios de pago; por ese mismo canal podrás resolver cualquier duda o consulta que tengas.";
 
     const SERVICIOS = [
       { nombre: "Facial básica", min: 60, sesiones: "1 a 3 sesiones (mantenimiento)", frecuencia: "Cada 3–4 semanas", beneficios: "Limpieza suave, hidratación superficial y descanso para pieles sensibles o primerizas." },
@@ -489,6 +516,7 @@
     let fotoActual = null;
     let sel = null;
     let renderSeq = 0;
+    let modalidadAtencion = "sede";
 
     document.addEventListener("DOMContentLoaded", function () {
       sel = document.getElementById("servicio-agenda");
@@ -504,6 +532,14 @@
       if (diaInput) diaInput.min = hoyISO();
     });
 
+    function formatoCOP(valor) {
+      return new Intl.NumberFormat("es-CO", {
+        style: "currency",
+        currency: "COP",
+        maximumFractionDigits: 0
+      }).format(valor);
+    }
+
     function hoyISO() {
       const partes = new Intl.DateTimeFormat("en-CA", {
         timeZone: "America/Bogota",
@@ -517,9 +553,28 @@
       return `${y}-${m}-${d}`;
     }
 
+    function ahoraBogotaMinutos() {
+      const partes = new Intl.DateTimeFormat("en-GB", {
+        timeZone: "America/Bogota",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false
+      }).formatToParts(new Date());
+      const h = Number(partes.find(p => p.type === "hour")?.value || 0);
+      const m = Number(partes.find(p => p.type === "minute")?.value || 0);
+      return h * 60 + m;
+    }
+
     function esFechaPasada(isoDate) {
       if (!isoDate) return false;
       return isoDate < hoyISO();
+    }
+
+    function esHoraPasada(dia, hhmm) {
+      if (!dia || !hhmm) return false;
+      if (esFechaPasada(dia)) return true;
+      if (dia !== hoyISO()) return false;
+      return parseMinutos(normHora(hhmm)) <= ahoraBogotaMinutos();
     }
 
     function normHora(h) {
@@ -531,6 +586,33 @@
     function parseMinutos(hhmm) {
       const [h, m] = hhmm.split(":").map(Number);
       return h * 60 + m;
+    }
+
+    function obtenerTextoPoliticaReserva() {
+      const esDom = modalidadAtencion === "domicilio";
+      const dirInput = (document.getElementById("direccion-domicilio")?.value || "").trim();
+      if (!esDom) return POLITICA_ANTICIPO_BASE;
+
+      const lugarDom = dirInput
+        ? `a domicilio en ${dirInput}`
+        : "a domicilio (indica tu dirección completa)";
+
+      return `Para confirmar tu cita y reservar tu espacio, te solicitamos el abono del 30% del valor de la sesión una vez agendada. Tu atención será ${lugarDom} (+$20.000 COP). Este anticipo no es reembolsable, ya que el horario se habilita exclusivamente para ti. Una vez registrada tu solicitud, te llegará un mensaje a WhatsApp con la confirmación de tu cita y los medios de pago; por ese mismo canal podrás resolver cualquier duda o consulta que tengas.`;
+    }
+
+    function actualizarPoliticaEnVivo() {
+      const slot = document.getElementById("politica-reserva-texto");
+      if (slot) slot.textContent = obtenerTextoPoliticaReserva();
+    }
+
+    function cambiarModalidadAgenda() {
+      const selMod = document.getElementById("modalidad-agenda");
+      modalidadAtencion = selMod?.value || "sede";
+      const wrapDir = document.getElementById("wrap-direccion-domicilio");
+      if (wrapDir) {
+        wrapDir.style.display = modalidadAtencion === "domicilio" ? "block" : "none";
+      }
+      renderInfoAgenda();
     }
 
     function filtrarServicios(tipo) {
@@ -718,11 +800,31 @@
     function renderInfoAgenda() {
       const s = SERVICIOS.find(x => x.nombre === sel?.value) || SERVICIOS[0];
       const info = document.getElementById("info-agenda");
+      const esDom = modalidadAtencion === "domicilio";
+      const lugarTxt = esDom
+        ? `A domicilio (recargo adicional de ${formatoCOP(RECARGO_DOMICILIO)})`
+        : "Caribe Verde · Conjunto Bonavento";
+
+      const precioBase = Number(s.precio || 0);
+      const recargo = esDom ? RECARGO_DOMICILIO : 0;
+      const totalEstimado = precioBase + recargo;
+      const anticipo30 = Math.round(precioBase * ANTICIPO_PCT);
+
+      const lineaValores = precioBase > 0
+        ? `<div style="margin-top:6px"><strong>Valor sesión:</strong> ${formatoCOP(precioBase)} · <strong>Anticipo 30%:</strong> ${formatoCOP(anticipo30)} · <strong>Total estimado:</strong> ${formatoCOP(totalEstimado)}</div>`
+        : "";
+
       if (info) {
         info.innerHTML = `
+          <strong>Atención:</strong> ${lugarTxt}<br>
           <strong>Plan orientativo:</strong> ${s.sesiones} · <strong>Frecuencia:</strong> ${s.frecuencia}<br>
           <span style="color:var(--muted)">${s.beneficios}</span>
+          ${lineaValores}
+          <div class="alerta" style="margin-top:8px">
+            <strong>Política de reserva:</strong> <span id="politica-reserva-texto"></span>
+          </div>
         `;
+        actualizarPoliticaEnVivo();
       }
       renderHorarios();
     }
@@ -751,6 +853,12 @@
       const diag = document.getElementById("diag");
       if (!diag) return;
 
+      const avisoReserva = `
+        <div class="alerta">
+          <strong>Al agendar:</strong> ${POLITICA_ANTICIPO_BASE}
+        </div>
+      `;
+
       if (esReductores(obj)) {
         const peso = document.getElementById("red-peso")?.value || "";
         const area = (document.getElementById("red-area")?.value || "").trim();
@@ -776,6 +884,7 @@
             <div><strong>Foto adjunta:</strong> ${tieneFoto ? fotoActual.name : "No"}</div>
           </div>
           ${alerta}
+          ${avisoReserva}
           <button type="button" class="primary" style="width:100%;margin-top:12px" onclick="irDirecto('Masajes reductores')">Ir a agendar Masajes reductores</button>
         `;
         diag.style.display = "block";
@@ -817,6 +926,7 @@
           <div><strong>Foto adjunta:</strong> ${tieneFoto ? fotoActual.name : "No"}</div>
         </div>
         ${alerta}
+        ${avisoReserva}
         <button type="button" class="primary" style="width:100%;margin-top:12px" onclick="irDirecto('${recomendacion.replace(/'/g, "\\'")}')">Ir a agendar ${recomendacion}</button>
       `;
       diag.style.display = "block";
@@ -850,7 +960,7 @@
 
       const disponibles = escalas.filter(h => {
         const okBackend = slotsDisponiblesBackend.size === 0 ? true : slotsDisponiblesBackend.has(h);
-        return okBackend && !tieneCruceLocalConBuffer(dia, h, durMin);
+        return okBackend && !esHoraPasada(dia, h) && !tieneCruceLocalConBuffer(dia, h, durMin);
       });
 
       cont.replaceChildren();
@@ -899,6 +1009,9 @@
         }
         return;
       }
+      if (msgAgenda && msgAgenda.classList.contains("error")) {
+        msgAgenda.textContent = "";
+      }
 
       if (CALENDAR_WEBHOOK) {
         try {
@@ -924,7 +1037,7 @@
         const escalas = [`${hh}:00`, `${hh}:15`, `${hh}:30`, `${hh}:45`].filter(h => parseMinutos(h) <= 20 * 60);
         const hayAlguna = escalas.some(h => {
           const okBackend = slotsDisponiblesBackend.size === 0 ? true : slotsDisponiblesBackend.has(h);
-          return okBackend && !tieneCruceLocalConBuffer(dia, h, s.min);
+          return okBackend && !esHoraPasada(dia, h) && !tieneCruceLocalConBuffer(dia, h, s.min);
         });
 
         const btn = document.createElement("button");
@@ -951,20 +1064,51 @@
       const dia = document.getElementById("dia")?.value || "";
       const nombre = (document.getElementById("nombre")?.value || "").trim();
       const celular = (document.getElementById("celular")?.value || "").replace(/\D/g, "");
+      const modalidad = document.getElementById("modalidad-agenda")?.value || "sede";
+      const direccion = (document.getElementById("direccion-domicilio")?.value || "").trim();
+      const estadoAnticipo = document.getElementById("estado-anticipo")?.value || "Pendiente de pago";
 
       if (msg) msg.className = "msg error";
       if (!dia) { if (msg) msg.textContent = "Selecciona un día."; return; }
-      if (esFechaPasada(dia)) { if (msg) msg.textContent = "No puedes agendar en fechas pasadas."; return; }
+      if (esHoraPasada(dia, horaElegida || "00:00")) { if (msg) msg.textContent = "No puedes agendar en una fecha u hora que ya pasó."; return; }
       if (!horaElegida) { if (msg) msg.textContent = "Selecciona una hora y su escala disponible."; return; }
+      if (esHoraPasada(dia, horaElegida)) { if (msg) msg.textContent = "Esa hora ya pasó en Barranquilla."; return; }
       if (!nombre) { if (msg) msg.textContent = "Escribe tu nombre completo."; return; }
       if (celular.length < 7) { if (msg) msg.textContent = "Ingresa un número de celular válido."; return; }
+      if (modalidad === "domicilio" && direccion.length < 6) {
+        if (msg) msg.textContent = "Ingresa la dirección completa para la atención a domicilio.";
+        return;
+      }
 
       const btn = document.getElementById("btn-confirmar-reserva");
       if (btn) { btn.disabled = true; btn.textContent = "Confirmando..."; }
 
+      const precioBase = Number(s.precio || 0);
+      const recargoDom = modalidad === "domicilio" ? RECARGO_DOMICILIO : 0;
+      const anticipo30 = Math.round(precioBase * ANTICIPO_PCT);
+      const observacionPago =
+        estadoAnticipo === "Pagado"
+          ? "Anticipo del 30% pagado (no reembolsable)."
+          : "Pendiente de pago del anticipo del 30% (no reembolsable); confirmar medios de pago por WhatsApp.";
+
       const payload = {
-        servicio, duracion: s.min, dia, hora: horaElegida,
-        nombre, telefono: celular, ficha: ultimaFicha, creado: new Date().toISOString()
+        servicio,
+        duracion: s.min,
+        precio_sesion: precioBase,
+        anticipo_30: anticipo30,
+        anticipo_no_reembolsable: true,
+        estado_anticipo: estadoAnticipo,
+        observacion_pago: observacionPago,
+        modalidad,
+        recargo_domicilio: recargoDom,
+        direccion: modalidad === "domicilio" ? direccion : "Caribe Verde, Conjunto Bonavento",
+        dia,
+        hora: horaElegida,
+        nombre,
+        telefono: celular,
+        ficha: ultimaFicha,
+        politica_reserva: obtenerTextoPoliticaReserva(),
+        creado: new Date().toISOString()
       };
 
       try {
@@ -987,7 +1131,11 @@
 
         if (msg) {
           msg.className = "msg";
-          msg.textContent = `Reserva confirmada para ${nombre} (${dia} · ${horaElegida}).`;
+          msg.textContent =
+            `Reserva confirmada para ${nombre} (${dia} · ${horaElegida}). ` +
+            `Estado anticipo: ${estadoAnticipo}. ` +
+            (anticipo30 > 0 ? `Abono 30% no reembolsable: ${formatoCOP(anticipo30)}. ` : "") +
+            `Lugar: ${payload.direccion}. Te llegará un mensaje a WhatsApp con la confirmación y los medios de pago; por ese mismo medio puedes consultar tus dudas.`;
         }
         renderHorarios();
       } catch (_) {
@@ -1008,6 +1156,9 @@
       cont.innerHTML = lista.map(r => `
         <div class="cita-card">
           <strong>${r.servicio}</strong> · ${r.dia} (${r.hora})<br>
+          Modalidad: ${r.modalidad === "domicilio" ? `Domicilio (+${formatoCOP(r.recargo_domicilio || RECARGO_DOMICILIO)})` : "Bonavento"}<br>
+          ${r.direccion ? `Lugar: ${r.direccion}<br>` : ""}
+          Observación pago: <strong>${r.estado_anticipo || "Pendiente de pago"}</strong> — ${r.observacion_pago || "Anticipo del 30% no reembolsable."}<br>
           Cliente: ${r.nombre} · Celular: ${r.telefono || "—"}
         </div>
       `).join("");
