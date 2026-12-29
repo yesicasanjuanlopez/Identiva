@@ -195,6 +195,7 @@
           <button id="btn-encuesta" type="button" onclick="abrir('encuesta')">Realizar encuesta / Asesórame</button>
           <button id="btn-servicios" type="button" onclick="abrir('servicios')">Mis servicios</button>
         </div>
+        <div id="debug-error" class="msg error" style="display:none"></div>
       </header>
 
       <!-- PANEL ENCUESTA (2 PASOS · FOTO INTEGRADA) -->
@@ -435,6 +436,14 @@
   </div>
 
   <script>
+    window.addEventListener("error", function (ev) {
+      const box = document.getElementById("debug-error");
+      if (box) {
+        box.style.display = "block";
+        box.textContent = "Error de script: " + (ev.message || "revisa el archivo index.html");
+      }
+    });
+
     const CALENDAR_WEBHOOK = "https://script.google.com/macros/s/AKfycby9ABwqWpfCLuIG7hPlVkI8UQmeUGWUuJEVvb3mkrG-SI4hMDliy7vd9PAaNfVopGeB/exec";
     const CLAVE_PANEL = "identiva2026";
 
@@ -472,16 +481,19 @@
     let filtroActual = "todos";
     let slotsOcupados = new Set();
     let fotoActual = null;
+    let sel = null;
 
-    const sel = document.getElementById("servicio-agenda");
-    if (sel) {
-      SERVICIOS.forEach(s => {
-        const opt = document.createElement("option");
-        opt.value = s.nombre;
-        opt.textContent = `${s.nombre} (${s.min} min)`;
-        sel.appendChild(opt);
-      });
-    }
+    document.addEventListener("DOMContentLoaded", function () {
+      sel = document.getElementById("servicio-agenda");
+      if (sel) {
+        SERVICIOS.forEach(s => {
+          const opt = document.createElement("option");
+          opt.value = s.nombre;
+          opt.textContent = `${s.nombre} (${s.min} min)`;
+          sel.appendChild(opt);
+        });
+      }
+    });
 
     function horaAMinutos(hhmm) {
       const [h, m] = hhmm.split(":").map(Number);
