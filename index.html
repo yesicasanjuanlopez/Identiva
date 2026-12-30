@@ -386,7 +386,8 @@
               <input id="foto-camara" type="file" accept="image/*" capture="environment" style="display:none" onchange="verFoto(this)" />
               <input id="foto-galeria" type="file" accept="image/*" style="display:none" onchange="verFoto(this)" />
               <div id="nombre-foto" class="q-hint" style="margin-top:8px">Sin foto seleccionada (opcional).</div>
-              <img id="preview" class="preview" alt="Vista previa" />
+              <img id="preview" class="preview" alt="Vista previa" style="cursor:zoom-in;" />
+<small id="hint-zoom-foto" class="q-hint" style="display:none; margin-top:4px;">Toca la foto para ampliar</small>
             </div>
 
             <div id="msg-paso2" class="msg error"></div>
@@ -1389,6 +1390,21 @@
     }
   </script>
 </body>
+  <div id="modalZoomFoto" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.85); z-index:10000; align-items:center; justify-content:center; padding:16px;">
+  <button
+    type="button"
+    id="cerrarZoomFoto"
+    aria-label="Cerrar foto"
+    style="position:fixed; top:16px; right:18px; width:42px; height:42px; border:none; border-radius:50%; background:#fff; color:#111; font-size:22px; cursor:pointer;"
+  >
+    ×
+  </button>
+  <img
+    id="imgZoomGrande"
+    alt="Vista ampliada"
+    style="max-width:95vw; max-height:90vh; border-radius:12px; object-fit:contain; box-shadow:0 12px 32px rgba(0,0,0,0.45);"
+  />
+</div>
 <a
   href="https://api.whatsapp.com/send?phone=573001992068&text=Hola%2C%20quiero%20informaci%C3%B3n%20sobre%20los%20tratamientos%20de%20IDENTIVA."
   target="_blank"
