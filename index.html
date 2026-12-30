@@ -1391,77 +1391,39 @@
 </body>
 <script>
 (function () {
-  function abrirVisorFoto(src) {
-    if (!src) return;
-    const modal = document.getElementById("visorFotoModal");
-    const img = document.getElementById("visorFotoImg");
-    if (!modal || !img) return;
-    img.src = src;
-    modal.style.display = "flex";
-  }
+  function ocultarFotoEnSugerencia() {
+    const nodos = Array.from(document.querySelectorAll("div, section, article"));
+    nodos.forEach(function (nodo) {
+      if (nodo.closest("#panelReservas, [id*='reserva'], [class*='reserva']")) return;
+      const texto = nodo.innerText || "";
+      const esSugerencia = /SUGERENCIA ORIENTATIVA/i.test(texto) || /Foto enviada/i.test(texto);
+      if (!esSugerencia) return;
 
-  window.cerrarVisorFoto = function (ev) {
-    if (ev && ev.target && ev.target.id !== "visorFotoModal") return;
-    const modal = document.getElementById("visorFotoModal");
-    const img = document.getElementById("visorFotoImg");
-    if (modal) modal.style.display = "none";
-    if (img) img.src = "";
-  };
-
-  document.addEventListener("keydown", function (ev) {
-    if (ev.key === "Escape") window.cerrarVisorFoto();
-  });
-
-  function ocultarDuplicadoEncuesta() {
-    const todasLasImgs = Array.from(document.querySelectorAll("img")).filter(function (img) {
-      if (img.id === "visorFotoImg") return false;
-      const src = img.getAttribute("src") || "";
-      return src && !src.startsWith("./IMG_");
-    });
-
-    // Agrupar fotos visibles con el mismo src (o dataURL)
-    const porSrc = new Map();
-    todasLasImgs.forEach(function (img) {
-      const clave = (img.currentSrc || img.src || "").slice(0, 120);
-      if (!clave) return;
-      if (!porSrc.has(clave)) porSrc.set(clave, []);
-      porSrc.get(clave).push(img);
-    });
-
-    porSrc.forEach(function (lista) {
-      if (lista.length <= 1) return;
-      // Si hay una dentro de un bloque que dice "Foto enviada", ocultar ese contenedor
-      lista.forEach(function (img) {
-        const cont = img.closest("div, section, article");
-        if (cont && /foto enviada/i.test(cont.textContent || "")) {
-          cont.style.display = "none";
+      nodo.querySelectorAll("img").forEach(function (img) {
+        if (img.id === "visorFotoImg") return;
+        // Conserva solo si está dentro de la previsualización superior antes del botón
+        const enPreviewArriba = Boolean(img.closest("#previewFoto, [id*='preview'], [class*='preview']"));
+        if (!enPreviewArriba) {
+          img.style.setProperty("display", "none", "important");
+          const wrap = img.parentElement;
+          if (wrap && wrap !== nodo && wrap.children.length === 1) {
+            wrap.style.setProperty("display", "none", "important");
+          }
         }
       });
     });
-
-    // Activar clic para abrir en grande en todas las fotos restantes
-    todasLasImgs.forEach(function (img) {
-      if (img.offsetParent === null) return;
-      img.style.cursor = "zoom-in";
-      if (!img.dataset.zoomBound) {
-        img.dataset.zoomBound = "1";
-        img.addEventListener("click", function (ev) {
-          ev.preventDefault();
-          ev.stopPropagation();
-          abrirVisorFoto(img.currentSrc || img.src);
-        });
-      }
-    });
   }
 
-  const observer = new MutationObserver(function () {
-    ocultarDuplicadoEncuesta();
-  });
-
-  window.addEventListener("DOMContentLoaded", function () {
-    ocultarDuplicadoEncuesta();
-    observer.observe(document.body, { childList: true, subtree: true });
-  });
+  ocultarFotoEnSugerencia();
+  const obs = new MutationObserver(ocultarFotoEnSugerencia);
+  if (document.body) {
+    obs.observe(document.body, { childList: true, subtree: true });
+  } else {
+    document.addEventListener("DOMContentLoaded", function () {
+      ocultarFotoEnSugerencia();
+      obs.observe(document.body, { childList: true, subtree: true });
+    });
+  }
 })();
 </script>
 </html>
