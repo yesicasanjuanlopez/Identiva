@@ -1480,5 +1480,52 @@
     });
   }
 })();
+</script>// ... aquí termina todo tu código JS actual ...
+
+  (function conectarPreviewIdentiva() {
+    const imgPreview = document.getElementById("preview");
+    const hintZoom = document.getElementById("hint-zoom-foto");
+    const modal = document.getElementById("modalZoomFoto");
+    const imgGrande = document.getElementById("imgZoomGrande");
+    const btnCerrar = document.getElementById("cerrarZoomFoto");
+
+    function abrirZoom(src) {
+      if (!src || !modal || !imgGrande) return;
+      imgGrande.src = src;
+      modal.style.display = "flex";
+    }
+
+    function cerrarZoom() {
+      if (!modal) return;
+      modal.style.display = "none";
+      if (imgGrande) imgGrande.src = "";
+    }
+
+    if (imgPreview) {
+      imgPreview.addEventListener("click", function () {
+        abrirZoom(imgPreview.getAttribute("src") || "");
+      });
+
+      const obs = new MutationObserver(function () {
+        const tieneSrc = Boolean(imgPreview.getAttribute("src"));
+        if (hintZoom) hintZoom.style.display = tieneSrc ? "block" : "none";
+      });
+      obs.observe(imgPreview, { attributes: true, attributeFilter: ["src"] });
+    }
+
+    document.addEventListener("click", function (ev) {
+      const target = ev.target.closest("[data-zoom-src]");
+      if (!target) return;
+      ev.preventDefault();
+      abrirZoom(target.getAttribute("data-zoom-src"));
+    });
+
+    if (btnCerrar) btnCerrar.addEventListener("click", cerrarZoom);
+    if (modal) {
+      modal.addEventListener("click", function (ev) {
+        if (ev.target === modal) cerrarZoom();
+      });
+    }
+  })();
 </script>
 </html>
