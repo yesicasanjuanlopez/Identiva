@@ -1389,145 +1389,144 @@
       if (pre) pre.style.display = "none";
     }
   </script>
-</body>
+
+  <style>
+    .wa-float-btn {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 9999;
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: #25d366;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .wa-float-btn:hover {
+      transform: translateY(-3px) scale(1.04);
+      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.28);
+    }
+  </style>
+
   <div id="modalZoomFoto" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.85); z-index:10000; align-items:center; justify-content:center; padding:16px;">
-  <button
-    type="button"
-    id="cerrarZoomFoto"
-    aria-label="Cerrar foto"
-    style="position:fixed; top:16px; right:18px; width:42px; height:42px; border:none; border-radius:50%; background:#fff; color:#111; font-size:22px; cursor:pointer;"
-  >
-    ×
-  </button>
-  <img
-    id="imgZoomGrande"
-    alt="Vista ampliada"
-    style="max-width:95vw; max-height:90vh; border-radius:12px; object-fit:contain; box-shadow:0 12px 32px rgba(0,0,0,0.45);"
-  />
-</div>
-<a
-  href="https://api.whatsapp.com/send?phone=573001992068&text=Hola%2C%20quiero%20informaci%C3%B3n%20sobre%20los%20tratamientos%20de%20IDENTIVA."
-  target="_blank"
-  rel="noopener noreferrer"
-  aria-label="Escribir por WhatsApp"
-  class="wa-float-btn"
->
-  <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
-    <path
-      fill="currentColor"
-      d="M16 3C8.82 3 3 8.82 3 16c0 2.54.73 5.02 2.12 7.13L3.6 28.4l5.42-1.42A12.93 12.93 0 0 0 16 29c7.18 0 13-5.82 13-13S23.18 3 16 3zm7.58 18.42c-.32.9-1.86 1.72-2.58 1.82-.68.1-1.54.14-2.48-.16-.57-.18-1.3-.42-2.24-.82-3.94-1.7-6.51-5.67-6.71-5.93-.2-.26-1.6-2.13-1.6-4.06 0-1.93 1.01-2.88 1.37-3.27.36-.39.78-.49 1.04-.49.26 0 .52.01.75.02.24.01.56-.09.88.67.32.78 1.1 2.68 1.2 2.88.1.2.16.43.03.69-.13.26-.2.43-.39.66-.2.23-.41.52-.59.7-.2.2-.4.41-.17.8.23.39 1.02 1.68 2.19 2.72 1.5 1.34 2.77 1.75 3.16 1.95.39.2.62.16.85-.1.23-.26.98-1.14 1.24-1.53.26-.39.52-.33.88-.2.36.13 2.28 1.08 2.67 1.27.39.2.65.29.75.46.1.16.1.95-.22 1.85z"
+    <button
+      type="button"
+      id="cerrarZoomFoto"
+      aria-label="Cerrar foto"
+      style="position:fixed; top:16px; right:18px; width:42px; height:42px; border:none; border-radius:50%; background:#fff; color:#111; font-size:22px; cursor:pointer;"
+    >
+      ×
+    </button>
+    <img
+      id="imgZoomGrande"
+      alt="Vista ampliada"
+      style="max-width:95vw; max-height:90vh; border-radius:12px; object-fit:contain; box-shadow:0 12px 32px rgba(0,0,0,0.45);"
     />
-  </svg>
-</a>
+  </div>
 
-<style>
-  .wa-float-btn {
-    position: fixed;
-    right: 20px;
-    bottom: 20px;
-    z-index: 9999;
-    width: 58px;
-    height: 58px;
-    border-radius: 50%;
-    background: #25d366;
-    color: #ffffff;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    text-decoration: none;
-    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
-  }
+  <a
+    href="https://api.whatsapp.com/send?phone=573001992068&text=Hola%2C%20quiero%20informaci%C3%B3n%20sobre%20los%20tratamientos%20de%20IDENTIVA."
+    target="_blank"
+    rel="noopener noreferrer"
+    aria-label="Escribir por WhatsApp"
+    class="wa-float-btn"
+  >
+    <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
+      <path
+        fill="currentColor"
+        d="M16 3C8.82 3 3 8.82 3 16c0 2.54.73 5.02 2.12 7.13L3.6 28.4l5.42-1.42A12.93 12.93 0 0 0 16 29c7.18 0 13-5.82 13-13S23.18 3 16 3zm7.58 18.42c-.32.9-1.86 1.72-2.58 1.82-.68.1-1.54.14-2.48-.16-.57-.18-1.3-.42-2.24-.82-3.94-1.7-6.51-5.67-6.71-5.93-.2-.26-1.6-2.13-1.6-4.06 0-1.93 1.01-2.88 1.37-3.27.36-.39.78-.49 1.04-.49.26 0 .52.01.75.02.24.01.56-.09.88.67.32.78 1.1 2.68 1.2 2.88.1.2.16.43.03.69-.13.26-.2.43-.39.66-.2.23-.41.52-.59.7-.2.2-.4.41-.17.8.23.39 1.02 1.68 2.19 2.72 1.5 1.34 2.77 1.75 3.16 1.95.39.2.62.16.85-.1.23-.26.98-1.14 1.24-1.53.26-.39.52-.33.88-.2.36.13 2.28 1.08 2.67 1.27.39.2.65.29.75.46.1.16.1.95-.22 1.85z"
+      />
+    </svg>
+  </a>
 
-  .wa-float-btn:hover {
-    transform: translateY(-3px) scale(1.04);
-    box-shadow: 0 14px 28px rgba(0, 0, 0, 0.28);
-  }
-</style>
-<script>
-(function () {
-  function ocultarFotoEnSugerencia() {
-    const nodos = Array.from(document.querySelectorAll("div, section, article"));
-    nodos.forEach(function (nodo) {
-      if (nodo.closest("#panelReservas, [id*='reserva'], [class*='reserva']")) return;
-      const texto = nodo.innerText || "";
-      const esSugerencia = /SUGERENCIA ORIENTATIVA/i.test(texto) || /Foto enviada/i.test(texto);
-      if (!esSugerencia) return;
+  <script>
+    (function () {
+      function ocultarFotoEnSugerencia() {
+        const nodos = Array.from(document.querySelectorAll("div, section, article"));
+        nodos.forEach(function (nodo) {
+          if (nodo.closest("#panelReservas, [id*='reserva'], [class*='reserva']")) return;
+          const texto = nodo.innerText || "";
+          const esSugerencia = /SUGERENCIA ORIENTATIVA/i.test(texto) || /Foto enviada/i.test(texto);
+          if (!esSugerencia) return;
 
-      nodo.querySelectorAll("img").forEach(function (img) {
-        if (img.id === "visorFotoImg") return;
-        // Conserva solo si está dentro de la previsualización superior antes del botón
-        const enPreviewArriba = Boolean(img.closest("#previewFoto, [id*='preview'], [class*='preview']"));
-        if (!enPreviewArriba) {
-          img.style.setProperty("display", "none", "important");
-          const wrap = img.parentElement;
-          if (wrap && wrap !== nodo && wrap.children.length === 1) {
-            wrap.style.setProperty("display", "none", "important");
-          }
-        }
-      });
-    });
-  }
+          nodo.querySelectorAll("img").forEach(function (img) {
+            if (img.id === "visorFotoImg") return;
+            const enPreviewArriba = Boolean(img.closest("#previewFoto, [id*='preview'], [class*='preview']"));
+            if (!enPreviewArriba) {
+              img.style.setProperty("display", "none", "important");
+              const wrap = img.parentElement;
+              if (wrap && wrap !== nodo && wrap.children.length === 1) {
+                wrap.style.setProperty("display", "none", "important");
+              }
+            }
+          });
+        });
+      }
 
-  ocultarFotoEnSugerencia();
-  const obs = new MutationObserver(ocultarFotoEnSugerencia);
-  if (document.body) {
-    obs.observe(document.body, { childList: true, subtree: true });
-  } else {
-    document.addEventListener("DOMContentLoaded", function () {
       ocultarFotoEnSugerencia();
-      obs.observe(document.body, { childList: true, subtree: true });
-    });
-  }
-})();
-})();
-</script>
+      const obs = new MutationObserver(ocultarFotoEnSugerencia);
+      if (document.body) {
+        obs.observe(document.body, { childList: true, subtree: true });
+      } else {
+        document.addEventListener("DOMContentLoaded", function () {
+          ocultarFotoEnSugerencia();
+          obs.observe(document.body, { childList: true, subtree: true });
+        });
+      }
+    })();
 
-<script>
-(function conectarPreviewIdentiva() {
-  const imgPreview = document.getElementById("preview");
-  const hintZoom = document.getElementById("hint-zoom-foto");
-  const modal = document.getElementById("modalZoomFoto");
-  const imgGrande = document.getElementById("imgZoomGrande");
-  const btnCerrar = document.getElementById("cerrarZoomFoto");
+    (function conectarPreviewIdentiva() {
+      const imgPreview = document.getElementById("preview");
+      const hintZoom = document.getElementById("hint-zoom-foto");
+      const modal = document.getElementById("modalZoomFoto");
+      const imgGrande = document.getElementById("imgZoomGrande");
+      const btnCerrar = document.getElementById("cerrarZoomFoto");
 
-  function abrirZoom(src) {
-    if (!src || !modal || !imgGrande) return;
-    imgGrande.src = src;
-    modal.style.display = "flex";
-  }
+      function abrirZoom(src) {
+        if (!src || !modal || !imgGrande) return;
+        imgGrande.src = src;
+        modal.style.display = "flex";
+      }
 
-  function cerrarZoom() {
-    if (!modal) return;
-    modal.style.display = "none";
-    if (imgGrande) imgGrande.src = "";
-  }
+      function cerrarZoom() {
+        if (!modal) return;
+        modal.style.display = "none";
+        if (imgGrande) imgGrande.src = "";
+      }
 
-  if (imgPreview) {
-    imgPreview.addEventListener("click", function () {
-      abrirZoom(imgPreview.getAttribute("src") || "");
-    });
+      if (imgPreview) {
+        imgPreview.addEventListener("click", function () {
+          abrirZoom(imgPreview.getAttribute("src") || "");
+        });
 
-    const obs = new MutationObserver(function () {
-      const tieneSrc = Boolean(imgPreview.getAttribute("src"));
-      if (hintZoom) hintZoom.style.display = tieneSrc ? "block" : "none";
-    });
-    obs.observe(imgPreview, { attributes: true, attributeFilter: ["src"] });
-  }
+        const obs = new MutationObserver(function () {
+          const tieneSrc = Boolean(imgPreview.getAttribute("src"));
+          if (hintZoom) hintZoom.style.display = tieneSrc ? "block" : "none";
+        });
+        obs.observe(imgPreview, { attributes: true, attributeFilter: ["src"] });
+      }
 
-  document.addEventListener("click", function (ev) {
-    const target = ev.target.closest("[data-zoom-src]");
-    if (!target) return;
-    ev.preventDefault();
-    abrirZoom(target.getAttribute("data-zoom-src"));
-  });
+      document.addEventListener("click", function (ev) {
+        const target = ev.target.closest("[data-zoom-src]");
+        if (!target) return;
+        ev.preventDefault();
+        abrirZoom(target.getAttribute("data-zoom-src"));
+      });
 
-  if (btnCerrar) btnCerrar.addEventListener("click", cerrarZoom);
-  if (modal) {
-    modal.addEventListener("click", function (ev) {
-      if (ev.target === modal) cerrarZoom();
-    });
-  }
-})();
-</script>
+      if (btnCerrar) btnCerrar.addEventListener("click", cerrarZoom);
+      if (modal) {
+        modal.addEventListener("click", function (ev) {
+          if (ev.target === modal) cerrarZoom();
+        });
+      }
+    })();
+  </script>
+</body>
 </html>
